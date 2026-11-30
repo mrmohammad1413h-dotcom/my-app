@@ -343,3 +343,26 @@ Object.assign(CUES,{
   if(gl>0){for(let i=0;i<3;i++){const l=lt-m3-i*0.4;if(l<0||l>2.2)continue;ctx.save();ctx.globalAlpha=a*0.45*(1-l/2.2);ctx.strokeStyle=C.gold2;ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(60,0,150+l*80,40+l*30,0,0,7);ctx.stroke();ctx.restore()}}
  },
 });
+
+/* كفّ الضرر مع القدرة: قوّة متّقدة فوق نقطةٍ تستحقّ العقوبة، فتهدأ وتنزل عليها نوراً كالمطر الخفيف */
+CUES.restraint=(lt,D,c,a)=>{const m0=mk(c,0),m1=mk(c,1),m2=mk(c,2),m3=mk(c,3);
+  const charge=ease(clamp((lt-m0+0.6)/(m1-m0+0.9)));const calm=ease(clamp((lt-m2)/1.0));const gl=eout(clamp((lt-m3)/0.6));
+  const ox=0,oy=-120,ty=210;const R=lerp(40,110,charge)*lerp(1,0.85,calm);
+  const hot=charge*(1-calm);const col=mix('#F7CFA6','#E8774F',hot);
+  // الهالة
+  ctx.save();const g=ctx.createRadialGradient(ox,oy,0,ox,oy,R*2.2);g.addColorStop(0,hot>0.3?`rgba(240,130,90,${0.55*a})`:`rgba(255,226,188,${0.5*a})`);g.addColorStop(1,'rgba(240,130,90,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(ox,oy,R*2.2,0,7);ctx.fill();ctx.restore();
+  // قلب القوّة: كرة يرتجف حدّها كلما اشتدّت
+  ctx.save();ctx.translate(ox,oy);ctx.globalAlpha=a*clamp(lt/0.6);ctx.strokeStyle=col;ctx.lineWidth=3;ctx.shadowColor=col;ctx.shadowBlur=20;
+  ctx.beginPath();for(let j=0;j<=72;j++){const an=j/72*6.283,r=R+hot*(6*Math.sin(an*9+lt*14)+4*Math.sin(an*5-lt*11));j?ctx.lineTo(Math.cos(an)*r,Math.sin(an)*r):ctx.moveTo(r,0)}ctx.closePath();ctx.stroke();
+  ctx.lineWidth=1.4;ctx.globalAlpha*=0.6;ctx.beginPath();ctx.arc(0,0,R*0.62,0,7);ctx.stroke();
+  // شرر حول القوّة وهي متّقدة
+  for(let i=0;i<18&&hot>0.05;i++){const an=rnd(i)*6.28+lt*(1+rnd(i+2)),r=R+10+((lt*90+i*23)%60);ctx.globalAlpha=a*hot*(1-((lt*90+i*23)%60)/60);ctx.fillStyle='#F29A6E';ctx.beginPath();ctx.arc(Math.cos(an)*r,Math.sin(an)*r,2.2,0,7);ctx.fill()}
+  ctx.restore();
+  // النقطة التي استحقّت العقوبة
+  const shake=hot*Math.sin(lt*30)*1.5;glowDot(ox+shake,ty,6,a*clamp((lt-0.3)/0.5));
+  // الترك: يهدأ وينزل نوراً خفيفاً
+  if(calm>0){for(let i=0;i<40;i++){const f=((lt-m2)*0.5+rnd(i))%1;if(lt-m2<rnd(i)*1.2)continue;const x=ox+(rnd(i+11)-0.5)*R*1.6,y=lerp(oy+R*0.6,ty-8,f);
+      ctx.globalAlpha=a*calm*Math.sin(f*Math.PI)*0.85;ctx.fillStyle=C.gold2;ctx.fillRect(x-1,y-6,2,12)}ctx.globalAlpha=1}
+  if(gl>0){halo(ox,ty,120,a*0.5*gl);for(let i=0;i<3;i++){const l=lt-m3-i*0.4;if(l<0||l>2.2)continue;ctx.save();ctx.globalAlpha=a*0.45*(1-l/2.2);ctx.strokeStyle=C.gold2;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(ox,ty,30+l*120,12+l*40,0,0,7);ctx.stroke();ctx.restore()}}
+};
