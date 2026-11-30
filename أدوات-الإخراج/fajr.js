@@ -1,0 +1,209 @@
+/* ===== هوية «الفجر» — حلقة العفو. يُحمَّل بعد محرّك clip.html فيستبدل الألوان والخلفية والمكوّنات ===== */
+Object.assign(C,{gold:'#E8B98A',gold2:'#F7CFA6',ivory:'#F6F1EA',paper:'#F6F1EA',ink:'#F6F1EA',inkKey:'#F7CFA6'});
+const ROSE='232,185,138', PEACH='247,207,166';
+function font(sz,w=700,f='Messiri'){return `${w} ${sz}px ${f}`}
+
+/* ---------- الخلفية: ليل يتحوّل فجراً ---------- */
+const STARS=Array.from({length:150},(_,i)=>{const r=k=>{const v=Math.sin(i*12.9898+k*78.233)*43758.5453;return v-Math.floor(v)};
+  return{x:r(1)*W,y:Math.pow(r(2),1.5)*H*0.6,s:0.6+r(3)*1.7,ph:r(4)*6.28,sp:0.5+r(5)*1.6}});
+function archTile(w,h,lw){
+  const o=document.createElement('canvas');o.width=w;o.height=h;const g=o.getContext('2d');g.strokeStyle=C.gold;g.lineWidth=lw;
+  const arch=(m)=>{g.beginPath();g.moveTo(w*m,h);g.lineTo(w*m,h*0.46);g.quadraticCurveTo(w*m,h*(0.06+m*0.3),w/2,h*(0.04+m*0.3));
+    g.quadraticCurveTo(w*(1-m),h*(0.06+m*0.3),w*(1-m),h*0.46);g.lineTo(w*(1-m),h);g.stroke()};
+  arch(0.1);g.globalAlpha=0.55;arch(0.16);g.globalAlpha=1;
+  g.save();g.translate(w/2,h*0.2);g.beginPath();for(let i=0;i<16;i++){const a=i*Math.PI/8-Math.PI/2,r=i%2?w*0.035:w*0.055;g.lineTo(r*Math.cos(a),r*Math.sin(a))}g.closePath();g.stroke();g.restore();
+  return o;
+}
+function dawnK(t,T){return clamp(t/T)}
+function background(t,T){
+  const d=dawnK(t,T);
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,mix('#0B1424','#0F1B30',d));g.addColorStop(0.38,mix('#121F36','#1A2741',d));
+  g.addColorStop(0.66,mix('#2A2C48','#3A3654',d));g.addColorStop(0.85,mix('#6B4A55','#8A5A5E',d));g.addColorStop(1,mix('#C98A5E','#E2A274',d));
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  // نجوم تخبو كلما طلع الفجر
+  ctx.save();ctx.fillStyle='#FFFFFF';
+  for(const s of STARS){const al=(0.22+0.6*(1-s.y/(H*0.6)))*(1-0.6*d)*(0.7+0.3*Math.sin(t*s.sp+s.ph));if(al<=0.02)continue;
+    ctx.globalAlpha=al;ctx.beginPath();ctx.arc(s.x,s.y,s.s,0,7);ctx.fill()}
+  ctx.restore();
+  // طبقتا المحاريب: سرعتان مختلفتان + زوم بطيء
+  const z=1+0.05*(t/T);
+  const lay=(pat,alpha,dx,dy)=>{ctx.save();ctx.globalAlpha=alpha;ctx.translate(W/2,H/2);ctx.scale(z,z);ctx.translate(dx,dy);
+    ctx.fillStyle=ctx.createPattern(pat,'repeat');ctx.fillRect(-W*1.6,-H*1.6,W*3.2,H*3.2);ctx.restore()};
+  lay(P1,0.055,-t*3,0);lay(P2,0.035,t*6.5,-t*1.5);
+  // توهّج الأفق
+  const r=H*(0.55+0.12*d);const hg=ctx.createRadialGradient(W/2,H+80,10,W/2,H+80,r);
+  hg.addColorStop(0,`rgba(255,214,170,${0.42+0.25*d})`);hg.addColorStop(0.45,`rgba(232,162,118,${0.16+0.1*d})`);hg.addColorStop(1,'rgba(232,162,118,0)');
+  ctx.fillStyle=hg;ctx.fillRect(0,0,W,H);
+  const v=ctx.createRadialGradient(W/2,H*0.45,H*0.3,W/2,H*0.45,H*0.8);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(4,8,18,0.35)');
+  ctx.fillStyle=v;ctx.fillRect(0,0,W,H);
+}
+function overlay(t,T){
+  ctx.save();ctx.font=font(30,400,'Naskh');ctx.fillStyle=C.ivory;ctx.globalAlpha=.42;ctx.textAlign='center';ctx.direction='rtl';ctx.textBaseline='middle';
+  ctx.fillText('الشيخ محمد بن مفلح المطيري رحمه الله',W/2,108);ctx.restore();
+  const pr=clamp(t/T);ctx.save();ctx.fillStyle=`rgba(${ROSE},0.16)`;ctx.beginPath();ctx.roundRect(70,H-50,W-140,4,2);ctx.fill();
+  ctx.fillStyle=C.gold;ctx.shadowColor=C.gold2;ctx.shadowBlur=10;const w=(W-140)*pr;ctx.beginPath();ctx.roundRect(W-70-w,H-50,w,4,2);ctx.fill();ctx.restore();
+}
+
+/* ---------- إطار المحراب (بدل الخرطوشة) ---------- */
+function starD(cx,cy,r1,r2){let d='';for(let i=0;i<16;i++){const a=i*Math.PI/8-Math.PI/2,r=i%2?r2:r1;d+=(i?'L ':'M ')+(cx+r*Math.cos(a)).toFixed(1)+' '+(cy+r*Math.sin(a)).toFixed(1)+' '}return d+'Z'}
+defArt('cartouche',['M -410 150 L -410 -40 Q -410 -192 0 -206 Q 410 -192 410 -40 L 410 150 Z','M -386 128 L -386 -36 Q -386 -168 0 -181 Q 386 -168 386 -36 L 386 128 Z',
+  'M -470 150 L -410 150 M 410 150 L 470 150',starD(0,-142,20,12)]);
+defArt('smallcart',['M -300 70 L -300 -10 Q -300 -86 0 -92 Q 300 -86 300 -10 L 300 70 Z','M -340 70 L -300 70 M 300 70 L 340 70']);
+
+/* ---------- لوح الحديث الزجاجي ---------- */
+function panelPath(x0,y0,w,h,r){const p=new Path2D();p.moveTo(x0,y0+h);p.lineTo(x0,y0+r);p.quadraticCurveTo(x0,y0,x0+r,y0);p.lineTo(x0+w-r,y0);
+  p.quadraticCurveTo(x0+w,y0,x0+w,y0+r);p.lineTo(x0+w,y0+h);p.closePath();return p}
+function manuscript(t,s,s0,s1){
+  const open=ease((t-s0)/1.0),close=s1<TL.dur?ease((t-(s1-0.5))/0.5):0;const a=1-close;if(open<=0||a<=0)return;
+  const words=grpWords(s.g);const fs=s.fs||56,F=font(fs,700,'Amiri'),maxW=s.maxW||740,lh=fs*1.8;
+  ctx.font=F;let nl=1,cw=0;for(const wd of words){if(wd.br){nl++;cw=0;continue}const ww=ctx.measureText(wd.w).width;if(cw&&cw+16+ww>maxW){nl++;cw=0}cw+=(cw?16:0)+ww}
+  const hFull=Math.min(1240,175+nl*lh+(s.seal?250:50));const w=880,x0=W/2-w/2,top=s.top||250;
+  const P=panelPath(x0,top,w,hFull,120),Pi=panelPath(x0+18,top+18,w-36,hFull-36,104);
+  ctx.save();ctx.globalAlpha=a;
+  ctx.save();ctx.beginPath();ctx.rect(0,top-10,W,(hFull+20)*open);ctx.clip();
+  ctx.fillStyle='rgba(7,12,26,0.62)';ctx.fill(P);ctx.restore();
+  const per=2*hFull+w;ctx.lineCap='round';
+  ctx.strokeStyle=C.gold;ctx.lineWidth=2.4;ctx.setLineDash([per*open,per]);ctx.stroke(P);
+  ctx.globalAlpha=a*0.5;ctx.lineWidth=1;ctx.stroke(Pi);ctx.setLineDash([]);ctx.globalAlpha=a;
+  // رأس اللوح
+  const hk=clamp((t-s0-0.5)/0.6);
+  if(hk>0){ctx.globalAlpha=a*hk;ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';ctx.font=font(40,700);ctx.fillStyle=C.gold;
+    ctx.fillText(s.head||'حديث شريف',W/2,top+72);const lw=170*eout(hk);ctx.strokeStyle=C.gold;ctx.lineWidth=1.2;ctx.globalAlpha=a*hk*0.6;
+    ctx.beginPath();ctx.moveTo(W/2-lw,top+108);ctx.lineTo(W/2+lw,top+108);ctx.stroke();ctx.globalAlpha=a}
+  ctx.beginPath();ctx.rect(x0+30,top+30,w-60,hFull-60);ctx.clip();
+  flowText(words,t,W/2,top+180,maxW,lh,F,C.ivory,C.gold2,`rgba(${PEACH},.55)`,false);
+  ctx.restore();
+  if(s.seal&&s.sealAt!==undefined)seal(t,s.sealAt,x0+175,top+hFull-135,a,s.footer,0.95);
+}
+/* الختم: دائرتان ذهبيتان ورديتان ونجمة ثمانية تدور ببطء */
+function seal(t,t0,x,y,a,txt,sz=1){
+  const k=clamp((t-t0)/0.55);if(k<=0)return;const lt=t-t0;
+  const sc=k<1?lerp(1.7,1,eout(k)):1,al=a*Math.min(1,k*1.6);
+  ctx.save();ctx.translate(x,y);ctx.scale(sz,sz);
+  if(lt>0.35&&lt<1.8){const l=(lt-0.35)/1.45;ctx.globalAlpha=a*0.5*(1-l);ctx.strokeStyle=C.gold2;ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,96+l*90,0,7);ctx.stroke()}
+  ctx.scale(sc,sc);ctx.globalAlpha=al;
+  ctx.fillStyle=`rgba(${ROSE},0.16)`;ctx.beginPath();ctx.arc(0,0,86,0,7);ctx.fill();
+  ctx.shadowColor=`rgba(${PEACH},.6)`;ctx.shadowBlur=14;ctx.strokeStyle=C.gold;ctx.lineWidth=3.2;ctx.beginPath();ctx.arc(0,0,92,0,7);ctx.stroke();ctx.shadowBlur=0;
+  ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(0,0,80,0,7);ctx.stroke();
+  ctx.save();ctx.rotate(t*0.15);ctx.globalAlpha=al*0.5;star8(106,70);ctx.stroke();ctx.restore();
+  ctx.fillStyle=C.gold2;ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';
+  const parts=txt.replace('رواه ','').split(' ');ctx.font=font(24,700);ctx.fillText('رواه',0,-34);
+  if(parts.length===1){ctx.font=font(38,700);ctx.fillText(parts[0],0,12)}else{ctx.font=font(28,700);ctx.fillText(parts[0],0,0);ctx.fillText(parts.slice(1).join(' '),0,36)}
+  ctx.restore();
+}
+/* بطاقة الختام */
+function endCard(t){
+  const k=ease(t/0.5);
+  ctx.save();ctx.globalAlpha=k;
+  const g=ctx.createRadialGradient(W/2,930,10,W/2,930,420);g.addColorStop(0,`rgba(${PEACH},.22)`);g.addColorStop(1,`rgba(${PEACH},0)`);ctx.fillStyle=g;ctx.fillRect(0,400,W,1100);
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';
+  ctx.font=font(60,700);ctx.fillStyle=C.gold;ctx.fillText('كان خلقه القرآن',W/2,700);
+  ctx.fillStyle='rgba(7,12,26,0.5)';ctx.save();ctx.translate(W/2,940);ctx.scale(0.8,0.8);ctx.fill(ART.cartouche[0].p);ctx.restore();
+  drawArt('cartouche',W/2,940,0.8,1,k,3.2);
+  ctx.font=font(130,700);ctx.fillStyle=C.gold2;ctx.shadowColor=`rgba(${PEACH},.6)`;ctx.shadowBlur=30;ctx.fillText(TL.episode||'العفو',W/2,965);
+  ctx.restore();
+}
+
+/* ===== مشاهد المقطع ٠١ ===== */
+function glowDot(x,y,r,al){ctx.save();ctx.globalAlpha=al;const g=ctx.createRadialGradient(x,y,0,x,y,r*5);g.addColorStop(0,'rgba(255,236,206,1)');g.addColorStop(0.25,`rgba(${PEACH},.55)`);g.addColorStop(1,`rgba(${PEACH},0)`);
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*5,0,7);ctx.fill();ctx.fillStyle='#FFF3E0';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.restore()}
+const rnd=i=>{const v=Math.sin(i*91.17+3.3)*43758.5453;return v-Math.floor(v)};
+// نقاط على محيط نجمة ثمانية
+function starPts(N,r1,r2,cx=0,cy=0){const V=[];for(let i=0;i<16;i++){const a=i*Math.PI/8-Math.PI/2,r=i%2?r2:r1;V.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}
+  const L=[];let tot=0;for(let i=0;i<16;i++){const p=V[i],q=V[(i+1)%16];const l=Math.hypot(q[0]-p[0],q[1]-p[1]);L.push(l);tot+=l}
+  const out=[];for(let n=0;n<N;n++){let d=n/N*tot,i=0;while(d>L[i]){d-=L[i];i++}const p=V[i],q=V[(i+1)%16],f=d/L[i];out.push([lerp(p[0],q[0],f),lerp(p[1],q[1],f)])}return out}
+const SP01=starPts(176,150,93);
+Object.assign(CUES,{
+ /* افتتاح: أفق يُرسم، وفجر يطلع، وذرّات نور تتجمّع نجمةً */
+ dawnOpen:(lt,D,c,a)=>{
+  const hy=300,hw=eout(lt/1.8)*440;
+  const sy=hy+85-95*ease(lt/D);
+  ctx.save();ctx.beginPath();ctx.rect(-540,-900,1080,hy+900);ctx.clip();
+  const g=ctx.createRadialGradient(0,sy,0,0,sy,300);g.addColorStop(0,`rgba(255,226,188,${0.75*a})`);g.addColorStop(0.3,`rgba(${PEACH},${0.3*a})`);g.addColorStop(1,`rgba(${PEACH},0)`);
+  ctx.fillStyle=g;ctx.fillRect(-540,sy-300,1080,600);
+  ctx.globalAlpha=a*clamp((lt-0.4)/1.4);ctx.fillStyle='#FFE2BC';ctx.shadowColor='rgba(255,226,188,.9)';ctx.shadowBlur=40;ctx.beginPath();ctx.arc(0,sy,64,0,7);ctx.fill();ctx.restore();
+  const hg=ctx.createLinearGradient(-hw,0,hw,0);hg.addColorStop(0,`rgba(${PEACH},0)`);hg.addColorStop(0.5,`rgba(${PEACH},${a})`);hg.addColorStop(1,`rgba(${PEACH},0)`);
+  ctx.fillStyle=hg;ctx.fillRect(-hw,hy-1.5,hw*2,3);
+  // النجمة من ذرّات
+  const cy=-120,rot=lt*0.06;
+  for(let i=0;i<SP01.length;i++){const st=0.2+rnd(i)*1.4,k=ease((lt-st)/2.2);
+    const sx=(rnd(i+7)-0.5)*1000,sy2=cy+(rnd(i+13)-0.5)*900;const [px,py]=SP01[i];
+    const rx=px*Math.cos(rot)-py*Math.sin(rot),ry=px*Math.sin(rot)+py*Math.cos(rot);
+    const x=lerp(sx,rx,k),y=lerp(sy2,cy+ry,k);const tw=0.65+0.35*Math.sin(lt*3+i);
+    ctx.globalAlpha=a*Math.min(1,(lt-st+0.2)*2)*tw*(0.45+0.55*k);if(ctx.globalAlpha<=0)continue;
+    ctx.fillStyle=k>0.98?C.gold2:'#FFF1DC';ctx.beginPath();ctx.arc(x,y,1.6+1.4*k,0,7);ctx.fill()}
+  // السلام عليكم: دوائر سكينة
+  const m=mk(c,0);for(let i=0;i<3;i++){const l=lt-m-i*0.4;if(l<0||l>2.2)continue;ctx.save();ctx.globalAlpha=a*0.5*(1-l/2.2);ctx.strokeStyle=C.gold2;ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(0,cy,170+l*110,0,7);ctx.stroke();ctx.restore()}
+ },
+ /* القدوم إلى المدينة ثم إلى باب عائشة رضي الله عنها: الشخص نقطة نور */
+ journey:(lt,D,c,a)=>{
+  const m0=mk(c,0),m1=mk(c,1),m2=mk(c,2);
+  const fB=clamp((lt-m1)/0.6);
+  if(fB<1){drawArt('madinah',0,0,0.92,clamp(lt/2.2),a*(1-fB),3.2);
+    const k=ease((lt-0.6)/(m0+0.9-0.6));const x=lerp(560,40,k),y=138;
+    ctx.save();const tg=ctx.createLinearGradient(x,0,x+260,0);tg.addColorStop(0,`rgba(${PEACH},${0.6*a*(1-fB)})`);tg.addColorStop(1,`rgba(${PEACH},0)`);
+    ctx.fillStyle=tg;ctx.fillRect(x,y-1.5,Math.min(260,560-x),3);ctx.restore();
+    glowDot(x,y-6,6,a*(1-fB)*clamp(lt/0.6));
+    const ka=clamp((lt-m0-0.3)/0.8);if(ka>0)labelText('المدينة',-215,ka*(1-fB)*a,48,0);}
+  if(fB>0){drawArt('door',0,-20,0.66,clamp((lt-m1)/1.8),a*fB,3.2);
+    const k=ease((lt-m1-0.2)/1.4);const x=lerp(330,0,k),y=180;glowDot(x,y,6,a*fB);
+    const g=ctx.createRadialGradient(0,40,0,0,40,170);g.addColorStop(0,`rgba(255,226,188,${0.28*a*fB*clamp((lt-m1-1)/1)})`);g.addColorStop(1,'rgba(255,226,188,0)');ctx.fillStyle=g;ctx.fillRect(-180,-140,360,360);
+    for(let i=0;i<3;i++){const l=lt-m2-i*0.5;if(l<0||l>1.8)continue;ctx.save();ctx.globalAlpha=a*0.55*(1-l/1.8);ctx.strokeStyle=C.gold2;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,20+l*70,8+l*26,0,0,7);ctx.stroke();ctx.restore()}}
+ },
+ /* تحت لوح الحديث: مصحف يُرسم، ويطلع منه نور هادئ عند «القرآن» */
+ mushafLight:(lt,D,c,a)=>{
+  const m0=mk(c,0),m1=mk(c,1);
+  let gl=0.12+0.3*Math.max(0,1-Math.abs(lt-m0-0.6)/1.6)*clamp((lt-m0)/0.3);gl=Math.max(gl,0.85*clamp((lt-m1)/0.8));
+  const g=ctx.createRadialGradient(0,-60,0,0,-60,320);g.addColorStop(0,`rgba(255,226,188,${gl*a})`);g.addColorStop(1,'rgba(255,226,188,0)');ctx.fillStyle=g;ctx.fillRect(-340,-380,680,640);
+  drawArt('mushaf',0,0,0.6,clamp(lt/2.4),a,3.2);
+  const n=lt>m1?Math.min(40,Math.floor((lt-m1)*26)):0;
+  for(let i=0;i<n;i++){const l=((lt-m1)*0.45+rnd(i))%1;const x=(rnd(i+3)-0.5)*240+Math.sin(lt*1.3+i)*10,y=-70-l*230;
+    ctx.globalAlpha=a*0.85*Math.sin(l*Math.PI);ctx.fillStyle=C.gold2;ctx.beginPath();ctx.arc(x,y,2.2,0,7);ctx.fill()}
+  ctx.globalAlpha=1;
+ },
+ /* خريطة معاني قول النووي: محور «القرآن» تتصل به المعاني الستة بخطوط */
+ meaningMap:(lt,D,c,a)=>{
+  const t=c.t0+lt;const rows=grp('n');const hub=[540,600];
+  const pos=[[800,870],[280,870],[800,1060],[280,1060],[800,1250],[280,1250]];
+  const hk=clamp(lt/1.4),end=mk(c,0);const fin=clamp((lt-end)/0.8);
+  // المحور
+  ctx.save();ctx.translate(hub[0],hub[1]);
+  const hg=ctx.createRadialGradient(0,0,0,0,0,230);hg.addColorStop(0,`rgba(255,226,188,${a*(0.22+0.4*fin)})`);hg.addColorStop(1,'rgba(255,226,188,0)');ctx.fillStyle=hg;ctx.fillRect(-240,-240,480,480);
+  ctx.globalAlpha=a*hk;ctx.strokeStyle=C.gold;ctx.lineWidth=2.6;ctx.save();ctx.rotate(lt*0.12);star8(128*eout(hk),84*eout(hk));ctx.stroke();ctx.restore();
+  ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(0,0,74*eout(hk),0,7);ctx.stroke();
+  ctx.font=font(52,700);ctx.fillStyle=C.gold2;ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';ctx.shadowColor=`rgba(${PEACH},.7)`;ctx.shadowBlur=22+18*fin;
+  ctx.fillText('القرآن',0,4);ctx.restore();
+  rows.forEach((r,i)=>{const [x,y]=pos[i];const lk=clamp((t-r.t0+0.25)/0.6);if(lk<=0)return;
+    const p=new Path2D();p.moveTo(hub[0],hub[1]+130);p.bezierCurveTo(hub[0],hub[1]+230,x,y-150,x,y-46);
+    ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=C.gold;ctx.lineWidth=2;const L=420;ctx.setLineDash([L*eout(lk),L]);ctx.stroke(p);ctx.restore();
+    // نور يسري من المعنى إلى المحور بعد «انتهى»
+    if(fin>0){for(let j=0;j<2;j++){const f=((lt-end)*0.55+j*0.5+i*0.13)%1,u=1-f;
+      const bx=Math.pow(1-u,3)*hub[0]+3*Math.pow(1-u,2)*u*hub[0]+3*(1-u)*u*u*x+u*u*u*x,by=Math.pow(1-u,3)*(hub[1]+130)+3*Math.pow(1-u,2)*u*(hub[1]+230)+3*(1-u)*u*u*(y-150)+u*u*u*(y-46);
+      glowDot(bx,by,3,a*fin*Math.sin(f*Math.PI))}}
+    ctx.save();ctx.globalAlpha=a*eout(lk);ctx.fillStyle=C.gold2;ctx.translate(x,y-46);ctx.rotate(Math.PI/4);ctx.fillRect(-6,-6,12,12);ctx.restore();
+    // النص كلمة كلمة
+    ctx.save();ctx.textBaseline='middle';ctx.direction='rtl';let fs=50;
+    const meas=()=>r.words.reduce((s,w)=>{ctx.font=font(w.k?Math.round(fs*1.12):fs,700);return s+ctx.measureText(w.w).width+14},-14);
+    let tw=meas();while(tw>470&&fs>36){fs-=2;tw=meas()}
+    let xx=x+tw/2;
+    for(const w of r.words){const f=font(w.k?Math.round(fs*1.12):fs,700);ctx.font=f;const ww=ctx.measureText(w.w).width;const kk=clamp((t-w.t0)/0.25);
+      if(kk>0){ctx.save();ctx.globalAlpha=a*eout(kk);ctx.translate(xx-ww/2,y+18+(1-eout(kk))*12);const sc=w.k?1+0.1*Math.sin(clamp((t-w.t0)/0.45)*Math.PI):1;ctx.scale(sc,sc);
+        ctx.fillStyle=w.k?C.gold2:C.ivory;ctx.shadowColor=w.k?`rgba(${PEACH},.6)`:'rgba(0,0,0,.4)';ctx.shadowBlur=w.k?18+12*fin:8;ctx.textAlign='center';ctx.fillText(w.w,0,0);ctx.restore()}
+      xx-=ww+14}
+    ctx.restore()});
+ },
+});
+window.init=async function(tl){TL=tl;
+  for(const f of ['700 60px Amiri','400 60px AmiriQuran','700 60px Messiri','400 30px Messiri','400 30px Naskh'])await document.fonts.load(f);await document.fonts.ready;
+  P1=archTile(300,420,1.6);P2=archTile(190,270,1.1);return true};
+/* القياس بخط الكابشن نفسه حتى لا تتلاصق الكلمات */
+function layoutWords(words,maxW,sizeOf,fam='Messiri'){
+  const lines=[];let line=[],lw=0;const sp=sizeOf(false)*0.3;
+  for(const w of words){if(w.br){if(line.length){lines.push({items:line,w:lw});line=[];lw=0}continue}
+    ctx.font=font(sizeOf(w.k),fam==='AmiriQuran'?400:700,fam);const ww=ctx.measureText(w.w).width;
+    if(line.length&&lw+sp+ww>maxW){lines.push({items:line,w:lw});line=[];lw=0}
+    line.push({w,ww});lw+=(line.length>1?sp:0)+ww}
+  if(line.length)lines.push({items:line,w:lw});return {lines,sp};
+}

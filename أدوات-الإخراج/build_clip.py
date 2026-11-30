@@ -1,8 +1,9 @@
 """Build per-clip timeline JSON (clip-time) + cut audio. usage: build_clip.py spec.json outdir"""
 import json, sys, numpy as np, wave, subprocess, os
 W = os.path.dirname(os.path.abspath(__file__))
+EP = os.environ.get('EP', W)  # episode work dir (cutmap.json, audio48.wav, src.mp4)
 spec = json.load(open(sys.argv[1])); out = sys.argv[2]; os.makedirs(out, exist_ok=True)
-cm = json.load(open(f'{W}/cutmap.json'))
+cm = json.load(open(f'{EP}/cutmap.json'))
 chunks, removed = cm['chunks'], cm['removed']
 T0, T1 = spec['range']
 rem = [(max(s,T0), min(e,T1)) for s,e in removed if e > T0 and s < T1]
@@ -35,7 +36,7 @@ for p in spec['phrases']:
     if 'capY' in q: pass
     q.update({'t0':words[0]['t0'],'t1':words[-1]['t1'],'words':words})
     phrases.append(q)
-tl = {'dur':round(dur,3),'end_card':2.0,'n':spec['n'],'total':spec['total'],'phrases':phrases,
+tl = {'episode':spec.get('episode'),'dur':round(dur,3),'end_card':2.0,'n':spec['n'],'total':spec['total'],'phrases':phrases,
       'scenes':[], 'warm':[{'t0':round(m(a),3),'v':v} for a,v in spec.get('warm',[])], 'sfx':[]}
 for s in spec.get('scenes',[]):
     s=dict(s); s['t0']=round(m(s.pop('at')),3)
@@ -56,9 +57,9 @@ for c in spec.get('cues',[]):
     tl['cues'].append(c)
 json.dump(tl, open(f'{out}/timeline.json','w'), ensure_ascii=False, indent=1)
 # audio cut at 48k stereo with 6ms fades at joins
-src = f'{W}/audio48.wav'
+src = f'{EP}/audio48.wav'
 if not os.path.exists(src):
-    subprocess.run(['ffmpeg','-v','error','-y','-i',f'{W}/../src/hilm.mp4','-vn','-ac','2','-ar','48000',src],check=True)
+    subprocess.run(['ffmpeg','-v','error','-y','-i',os.environ.get('SRC', f'{W}/../src/hilm.mp4'),'-vn','-ac','2','-ar','48000',src],check=True)
 wv = wave.open(src); SR=wv.getframerate(); A=np.frombuffer(wv.readframes(wv.getnframes()),np.int16).reshape(-1,2).astype(np.float32)
 keep=[]; cur=T0
 for s,e in rem:

@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const fs=require('fs');const path=require
 const args=process.argv.slice(2);const dir=path.resolve(args[0]);
 const opt=(k,d)=>{const i=args.indexOf(k);return i>=0?args[i+1]:d};
 const fps=+opt('--fps',30),stills=opt('--stills',null),out=opt('--out',path.join(dir,'clip.mp4'));
-const root=__dirname;
+const root=__dirname;const page=opt('--page','clip.html');
 const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));
   fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);r.end();return}
     const ct={'.html':'text/html','.woff2':'font/woff2','.woff':'font/woff','.js':'text/javascript'}[path.extname(f)]||'application/octet-stream';
@@ -12,7 +12,7 @@ const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.
   await new Promise(r=>srv.listen(0,'127.0.0.1',r));const port=srv.address().port;
   const b=await chromium.launch();const p=await b.newPage({viewport:{width:1080,height:1920}});
   p.on('console',m=>console.log('[page]',m.text()));p.on('pageerror',e=>console.log('[err]',e.message));
-  await p.goto(`http://127.0.0.1:${port}/clip.html`);
+  await p.goto(`http://127.0.0.1:${port}/${page}`);
   const tl=JSON.parse(fs.readFileSync(path.join(dir,'timeline.json')));
   await p.evaluate(async tl=>await window.init(tl),tl);
   const grab=async t=>{const d=await p.evaluate(t=>{window.renderFrame(t);return document.getElementById('c').toDataURL('image/jpeg',0.93)},t);return Buffer.from(d.split(',')[1],'base64')};
