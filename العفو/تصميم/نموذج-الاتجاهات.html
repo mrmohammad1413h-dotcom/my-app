@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Amiri;src:url(node_modules/@fontsource/amiri/files/amiri-arabic-400-normal.woff2)}
+@font-face{font-family:Amiri;font-weight:700;src:url(node_modules/@fontsource/amiri/files/amiri-arabic-700-normal.woff2)}
+@font-face{font-family:AmiriQuran;src:url(node_modules/@fontsource/amiri-quran/files/amiri-quran-arabic-400-normal.woff2)}
+@font-face{font-family:Ruqaa;src:url(node_modules/@fontsource/aref-ruqaa/files/aref-ruqaa-arabic-400-normal.woff2)}
+@font-face{font-family:Ruqaa;font-weight:700;src:url(node_modules/@fontsource/aref-ruqaa/files/aref-ruqaa-arabic-700-normal.woff2)}
+@font-face{font-family:Messiri;src:url(node_modules/@fontsource/el-messiri/files/el-messiri-arabic-400-normal.woff2)}
+@font-face{font-family:Messiri;font-weight:700;src:url(node_modules/@fontsource/el-messiri/files/el-messiri-arabic-700-normal.woff2)}
+@font-face{font-family:Naskh;src:url(node_modules/@fontsource/noto-naskh-arabic/files/noto-naskh-arabic-arabic-400-normal.woff2)}
+@font-face{font-family:Naskh;font-weight:700;src:url(node_modules/@fontsource/noto-naskh-arabic/files/noto-naskh-arabic-arabic-700-normal.woff2)}
+@font-face{font-family:Kufi;src:url(node_modules/@fontsource/reem-kufi/files/reem-kufi-arabic-400-normal.woff2)}
+@font-face{font-family:Kufi;font-weight:700;src:url(node_modules/@fontsource/reem-kufi/files/reem-kufi-arabic-700-normal.woff2)}
+html,body{margin:0;padding:0}
+#s{position:relative;width:1080px;height:1920px;overflow:hidden}
+#s>*{position:absolute}
+.c{left:0;right:0;text-align:center}
+</style></head><body><div id="s"></div>
+<script>
+const P=new URLSearchParams(location.search), TH=+P.get('t')||1, SC=P.get('s')||'verse';
+const AYA='خُذِ ٱلۡعَفۡوَ وَأۡمُرۡ بِٱلۡعُرۡفِ وَأَعۡرِضۡ عَنِ ٱلۡجَٰهِلِینَ';
+const HAD=[['مَا',0],['نَقَصَتْ',0],['صَدَقَةٌ',0],['مِنْ',0],['مَالٍ،',0],['وَمَا',0],['زَادَ',0],['اللهُ',0],['عَبْدًا',0],['بِعَفْوٍ',1],['إِلَّا',0],['عِزًّا،',1],['وَمَا',0],['تَوَاضَعَ',0],['أَحَدٌ',0],['لِلَّهِ',0],['إِلَّا',0],['رَفَعَهُ',1],['اللهُ',0]];
+const NAME='الشيخ محمد بن مفلح المطيري رحمه الله';
+
+const T={
+1:{ // الفجر
+ bg:`linear-gradient(180deg,#0B1424 0%,#121F36 38%,#2A2C48 66%,#6B4A55 84%,#C98A5E 100%)`,
+ ink:'#F6F1EA', key:'#F7CFA6', line:'#E8B98A', dim:'rgba(246,241,234,.42)',
+ cap:'Messiri', capKey:'Messiri', head:'Messiri', prog:'#E8B98A'},
+2:{ // الرق والحبر
+ bg:`#F3EBDD`, ink:'#3B2A1E', key:'#9C3D2E', line:'#6B4A32', dim:'rgba(59,42,30,.45)',
+ cap:'Naskh', capKey:'Ruqaa', head:'Ruqaa', prog:'#9C3D2E'},
+3:{ // السماء الصافية
+ bg:`radial-gradient(ellipse 85% 60% at 50% 42%,#2A8FA1 0%,#1A6C7D 45%,#0F4C5C 80%,#0A3A47 100%)`,
+ ink:'#F2F7F8', key:'#9EEBF5', line:'#CFD8DC', dim:'rgba(242,247,248,.45)',
+ cap:'Naskh', capKey:'Kufi', head:'Kufi', prog:'#CFD8DC'},
+4:{ // الرماد والنور
+ bg:`radial-gradient(ellipse 70% 45% at 50% 46%,#3A2A16 0%,#22190F 40%,#161616 75%,#101010 100%)`,
+ ink:'#EDE6DA', key:'#F2B45A', line:'#F2B45A', dim:'rgba(237,230,218,.38)',
+ cap:'Kufi', capKey:'Kufi', head:'Kufi', prog:'#F2B45A'}
+}[TH];
+
+const S=document.getElementById('s'); S.style.background=T.bg;
+const add=(h)=>{S.insertAdjacentHTML('beforeend',h)};
+const svg=(inner,style='left:0;top:0;width:1080px;height:1920px')=>add(`<svg style="${style}" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`);
+
+// ---------- خلفيات كل اتجاه ----------
+function star8(cx,cy,r,stroke,sw,op){ // نجمة ثمانية هندسية
+  let p=[];for(let i=0;i<16;i++){const a=Math.PI*2*i/16-Math.PI/2,rr=i%2?r*.62:r;p.push((cx+rr*Math.cos(a)).toFixed(1)+','+(cy+rr*Math.sin(a)).toFixed(1))}
+  return `<polygon points="${p.join(' ')}" fill="none" stroke="${stroke}" stroke-width="${sw}" opacity="${op}"/>`;
+}
+if(TH===1){
+  let st='';let seed=7;const r=()=>(seed=(seed*9301+49297)%233280)/233280;
+  for(let i=0;i<90;i++){const y=r()*1100;st+=`<circle cx="${r()*1080}" cy="${y}" r="${(r()*1.6+.5).toFixed(1)}" fill="#fff" opacity="${(0.15+r()*0.5*(1-y/1300)).toFixed(2)}"/>`}
+  svg(`<defs><radialGradient id="sun" cx="50%" cy="100%" r="60%"><stop offset="0" stop-color="#FFD9A8" stop-opacity=".55"/><stop offset=".5" stop-color="#E8A276" stop-opacity=".18"/><stop offset="1" stop-color="#E8A276" stop-opacity="0"/></radialGradient></defs>
+  ${st}<ellipse cx="540" cy="1920" rx="900" ry="520" fill="url(#sun)"/>
+  ${[0,1,2,3].map(i=>`<path d="M${150+i*30} 1920 V${700+i*40} A${390-i*30} ${390-i*30} 0 0 1 ${930-i*30} ${700+i*40} V1920" fill="none" stroke="#E8B98A" stroke-width="1.4" opacity="${.10-i*.02}"/>`).join('')}`);
+}
+if(TH===2){
+  svg(`<defs><filter id="pn"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .25  0 0 0 0 .15  0 0 0 .09 0"/></filter>
+  <radialGradient id="vg" cx="50%" cy="50%" r="75%"><stop offset=".6" stop-color="#8A6A45" stop-opacity="0"/><stop offset="1" stop-color="#8A6A45" stop-opacity=".28"/></radialGradient></defs>
+  <rect width="1080" height="1920" filter="url(#pn)"/><rect width="1080" height="1920" fill="url(#vg)"/>
+  <rect x="44" y="44" width="992" height="1832" fill="none" stroke="#6B4A32" stroke-width="2" opacity=".55"/>
+  <rect x="58" y="58" width="964" height="1804" fill="none" stroke="#6B4A32" stroke-width=".8" opacity=".45"/>`);
+}
+if(TH===3){
+  let pat='';for(let y=-60;y<2000;y+=180)for(let x=(y/180%2)*90-90;x<1170;x+=180)pat+=star8(x,y,70,'#CFD8DC',1.2,.09);
+  const cloud=(x,y,w,o)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.28}" fill="#E9F6F8" opacity="${o}" filter="url(#bl)"/>`;
+  svg(`<defs><filter id="bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="38"/></filter></defs>${pat}
+  ${cloud(80,1500,340,.22)}${cloud(1000,1560,360,.2)}${cloud(-40,420,300,.16)}${cloud(1120,360,320,.16)}${cloud(540,1800,500,.14)}`);
+}
+if(TH===4){
+  let e='';let seed=11;const r=()=>(seed=(seed*9301+49297)%233280)/233280;
+  for(let i=0;i<70;i++){const o=(r()*.6+.1).toFixed(2);e+=`<circle cx="${r()*1080}" cy="${r()*1920}" r="${(r()*2.6+.6).toFixed(1)}" fill="#F2B45A" opacity="${o}" filter="url(#g)"/>`}
+  svg(`<defs><filter id="g" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>${e}
+  <line x1="540" y1="150" x2="540" y2="230" stroke="#F2B45A" stroke-width="1" opacity=".3"/>`);
+}
+
+// ---------- اسم الشيخ ----------
+add(`<div class="c" style="top:86px;font:400 30px Naskh;color:${T.dim};letter-spacing:.5px">${NAME}</div>`);
+// ---------- شريط التقدم ----------
+const progY = TH===2?1832:1872;
+add(`<div style="left:${TH===2?80:70}px;right:${TH===2?80:70}px;top:${progY}px;height:4px;border-radius:2px;background:${T.dim};opacity:.35"></div>`);
+add(`<div style="right:${TH===2?80:70}px;width:${TH===2?560:580}px;top:${progY}px;height:4px;border-radius:2px;background:${T.prog};${TH===4?'box-shadow:0 0 12px #F2B45A':''}"></div>`);
+
+// ---------- الكابشن ----------
+function caption(top,words){ // words: [text,isKey]
+  let h=words.map(([w,k])=>k
+   ? `<span style="font:700 104px ${T.capKey};color:${T.key};margin:0 14px;${TH===4?'text-shadow:0 0 28px rgba(242,180,90,.7)':TH===1?'text-shadow:0 0 30px rgba(247,207,166,.45)':TH===3?'text-shadow:0 0 26px rgba(158,235,245,.5)':''}">${w}</span>`
+   : `<span style="font:700 72px ${T.cap};color:${T.ink};margin:0 10px;${TH===2?'':'text-shadow:0 2px 14px rgba(0,0,0,.35)'}">${w}</span>`).join('');
+  add(`<div class="c" style="top:${top}px;padding:0 70px;line-height:1.55">${h}</div>`);
+}
+
+// ---------- مشهد العبارة (عيّنة من عالم كل اتجاه) ----------
+function scene(y){
+  if(TH===1){ // أفق يطلع منه الفجر ويمحو الظلمة
+    svg(`<defs><linearGradient id="hz" x1="0" x2="1"><stop offset="0" stop-color="#F7CFA6" stop-opacity="0"/><stop offset=".5" stop-color="#F7CFA6"/><stop offset="1" stop-color="#F7CFA6" stop-opacity="0"/></linearGradient>
+    <radialGradient id="sg"><stop offset="0" stop-color="#FFE6C4" stop-opacity=".9"/><stop offset=".35" stop-color="#F7CFA6" stop-opacity=".35"/><stop offset="1" stop-color="#F7CFA6" stop-opacity="0"/></radialGradient>
+    <clipPath id="ab"><rect x="0" y="0" width="1080" height="${y+150}"/></clipPath></defs>
+    <circle cx="540" cy="${y+150}" r="230" fill="url(#sg)" clip-path="url(#ab)"/>
+    <circle cx="540" cy="${y+150}" r="62" fill="#FFE2BC" clip-path="url(#ab)"/>
+    <rect x="120" y="${y+149}" width="840" height="3" fill="url(#hz)"/>`);
+  }
+  if(TH===2){ // زخرفة مرسومة بالحبر
+    svg(`<defs><filter id="ink"><feTurbulence baseFrequency=".6" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.5"/></filter></defs>
+    <g filter="url(#ink)">${star8(540,y+130,120,'#3B2A1E',3,.85)}${star8(540,y+130,80,'#3B2A1E',1.6,.7)}
+    <circle cx="540" cy="${y+130}" r="40" fill="none" stroke="#9C3D2E" stroke-width="2.5"/><circle cx="540" cy="${y+130}" r="9" fill="#9C3D2E"/>
+    <line x1="300" y1="${y+130}" x2="400" y2="${y+130}" stroke="#3B2A1E" stroke-width="1.5" opacity=".5"/><line x1="680" y1="${y+130}" x2="780" y2="${y+130}" stroke="#3B2A1E" stroke-width="1.5" opacity=".5"/></g>`);
+  }
+  if(TH===3){ // غيمة تنقشع عن نجمة صافية
+    svg(`<defs><filter id="b2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter>
+    <radialGradient id="sh"><stop offset="0" stop-color="#E8FBFF" stop-opacity=".8"/><stop offset="1" stop-color="#E8FBFF" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="540" cy="${y+130}" r="170" fill="url(#sh)"/>
+    ${star8(540,y+130,92,'#E8FBFF',3,.95)}${star8(540,y+130,62,'#CFD8DC',1.6,.7)}
+    <ellipse cx="360" cy="${y+150}" rx="170" ry="58" fill="#E9F6F8" opacity=".5" filter="url(#b2)"/>
+    <ellipse cx="730" cy="${y+110}" rx="170" ry="58" fill="#E9F6F8" opacity=".5" filter="url(#b2)"/>`);
+  }
+  if(TH===4){ // جمرة تبرد فتصير نوراً
+    let p='';let seed=5;const r=()=>(seed=(seed*9301+49297)%233280)/233280;
+    for(let i=0;i<46;i++){const a=r()*Math.PI*2,d=60+r()*170;p+=`<circle cx="${540+Math.cos(a)*d}" cy="${y+130+Math.sin(a)*d*.55}" r="${(r()*3+1).toFixed(1)}" fill="${d<140?'#FF7A3A':'#F2D28A'}" opacity="${(1-d/260).toFixed(2)}" filter="url(#g2)"/>`}
+    svg(`<defs><filter id="g2" x="-300%" y="-300%" width="700%" height="700%"><feGaussianBlur stdDeviation="2"/></filter>
+    <radialGradient id="cr"><stop offset="0" stop-color="#FFE3A8"/><stop offset=".3" stop-color="#F2B45A" stop-opacity=".7"/><stop offset="1" stop-color="#F2B45A" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="540" cy="${y+130}" r="120" fill="url(#cr)"/>${p}`);
+  }
+}
+
+// ---------- إطار الآية ----------
+function verse(){
+  const top=330, h=520;
+  if(TH===1){ // محراب بخطّين
+    svg(`<path d="M150 ${top+h} V${top+190} Q150 ${top} 540 ${top-10} Q930 ${top} 930 ${top+190} V${top+h} Z" fill="rgba(11,20,36,.45)" stroke="#E8B98A" stroke-width="2.4"/>
+    <path d="M172 ${top+h-22} V${top+196} Q172 ${top+24} 540 ${top+14} Q908 ${top+24} 908 ${top+196} V${top+h-22} Z" fill="none" stroke="#E8B98A" stroke-width="1" opacity=".6"/>
+    ${star8(540,top+70,20,'#E8B98A',1.6,.9)}`);
+  }
+  if(TH===2){ // جدول مخطوطة بحاشيتين وزوايا
+    const corner=(x,y,sx,sy)=>`<path d="M${x} ${y+sy*60} V${y} H${x+sx*60}" fill="none" stroke="#9C3D2E" stroke-width="3"/><circle cx="${x+sx*14}" cy="${y+sy*14}" r="5" fill="#9C3D2E"/>`;
+    svg(`<rect x="120" y="${top}" width="840" height="${h}" fill="none" stroke="#3B2A1E" stroke-width="2.2"/>
+    <rect x="134" y="${top+14}" width="812" height="${h-28}" fill="none" stroke="#3B2A1E" stroke-width=".8"/>
+    ${corner(104,top-16,1,1)}${corner(976,top-16,-1,1)}${corner(104,top+h+16,1,-1)}${corner(976,top+h+16,-1,-1)}`);
+  }
+  if(TH===3){ // إطار مثمّن فضّي زجاجي
+    const o=60;svg(`<path d="M${130+o} ${top} H${950-o} L950 ${top+o} V${top+h-o} L${950-o} ${top+h} H${130+o} L130 ${top+h-o} V${top+o} Z" fill="rgba(255,255,255,.08)" stroke="#CFD8DC" stroke-width="2.4"/>
+    <path d="M${148+o} ${top+16} H${932-o} L934 ${top+o+12} V${top+h-o-12} L${932-o} ${top+h-16} H${148+o} L146 ${top+h-o-12} V${top+o+12} Z" fill="none" stroke="#CFD8DC" stroke-width="1" opacity=".55"/>
+    ${star8(540,top,24,'#CFD8DC',2,1)}`);
+  }
+  if(TH===4){ // خطوط ضوء لا إطار مغلق
+    svg(`<defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#F2B45A" stop-opacity="0"/><stop offset=".5" stop-color="#F2B45A"/><stop offset="1" stop-color="#F2B45A" stop-opacity="0"/></linearGradient>
+    <filter id="gl" x="-10%" y="-400%" width="120%" height="900%"><feGaussianBlur stdDeviation="5"/></filter></defs>
+    <rect x="110" y="${top}" width="860" height="3" fill="url(#lg)" filter="url(#gl)"/><rect x="110" y="${top}" width="860" height="2" fill="url(#lg)"/>
+    <rect x="110" y="${top+h}" width="860" height="3" fill="url(#lg)" filter="url(#gl)"/><rect x="110" y="${top+h}" width="860" height="2" fill="url(#lg)"/>
+    <polygon points="540,${top-14} 554,${top} 540,${top+14} 526,${top}" fill="#F2B45A"/><polygon points="540,${top+h-14} 554,${top+h} 540,${top+h+14} 526,${top+h}" fill="#F2B45A"/>`);
+  }
+  const ayaCol = TH===2?'#3B2A1E':TH===4?'#F6E7C8':'#FFFFFF';
+  add(`<div class="c" style="top:${top+130}px;padding:0 175px;font:400 74px/1.95 AmiriQuran;color:${ayaCol};${TH===4?'text-shadow:0 0 24px rgba(242,180,90,.35)':''}">${AYA.replace('ٱلۡعَفۡوَ',`<span style="color:${T.key}">ٱلۡعَفۡوَ</span>`)}</div>`);
+  add(`<div class="c" style="top:${top+h+28}px;font:400 36px ${T.head};color:${T.line}">سورة الأعراف — الآية ١٩٩</div>`);
+  scene(980);
+  caption(1420,[['قال',0],['الله',0],['تعالى:',0],['خُذِ',0],['العفو',1]]);
+}
+
+// ---------- الحديث ----------
+function hadith(){
+  const top=250,h=700, sealTxt='رواه مسلم';
+  const words=HAD.map(([w,k])=>k?`<span style="color:${TH===2?'#9C3D2E':TH===1?'#F7CFA6':TH===3?'#9EEBF5':'#F2B45A'};font-weight:700">${w}</span>`:w).join(' ');
+  let txtCol, box='';
+  if(TH===1){ // لوح زجاجي داكن بقوس علوي
+    svg(`<path d="M120 ${top+h} V${top+120} Q120 ${top} 240 ${top} H840 Q960 ${top} 960 ${top+120} V${top+h} Z" fill="rgba(8,14,28,.55)" stroke="#E8B98A" stroke-width="2"/>
+    <line x1="380" y1="${top+92}" x2="700" y2="${top+92}" stroke="#E8B98A" stroke-width="1.2" opacity=".6"/>`);
+    add(`<div class="c" style="top:${top+40}px;font:700 40px Messiri;color:#E8B98A">قال رسول الله ﷺ</div>`);
+    txtCol='#F6F1EA';
+  }
+  if(TH===2){ // على الصفحة نفسها بهامش أحمر
+    svg(`<line x1="940" y1="${top}" x2="940" y2="${top+h}" stroke="#9C3D2E" stroke-width="2" opacity=".7"/><line x1="948" y1="${top}" x2="948" y2="${top+h}" stroke="#9C3D2E" stroke-width=".8" opacity=".6"/>
+    ${[...Array(9)].map((_,i)=>`<line x1="140" y1="${top+150+i*82}" x2="920" y2="${top+150+i*82}" stroke="#6B4A32" stroke-width=".6" opacity=".18"/>`).join('')}`);
+    add(`<div style="right:150px;top:${top+30}px;font:700 52px Ruqaa;color:#9C3D2E">قال رسول الله ﷺ:</div>`);
+    txtCol='#3B2A1E';
+  }
+  if(TH===3){ // بطاقة زجاج مصنفر
+    add(`<div style="left:110px;right:110px;top:${top}px;height:${h}px;border-radius:44px;background:rgba(255,255,255,.12);border:2px solid rgba(207,216,220,.7);backdrop-filter:blur(10px);box-shadow:0 30px 60px rgba(0,30,40,.25)"></div>`);
+    svg(star8(540,top,26,'#CFD8DC',2,1));
+    add(`<div class="c" style="top:${top+50}px;font:700 40px Kufi;color:#CFD8DC">قال رسول الله ﷺ</div>`);
+    txtCol='#F2F7F8';
+  }
+  if(TH===4){ // نص في الظلام وخط ضوء يمين
+    svg(`<defs><linearGradient id="vl" y1="0" y2="1" x1="0" x2="0"><stop offset="0" stop-color="#F2B45A" stop-opacity="0"/><stop offset=".5" stop-color="#F2B45A"/><stop offset="1" stop-color="#F2B45A" stop-opacity="0"/></linearGradient></defs>
+    <rect x="955" y="${top}" width="3" height="${h}" fill="url(#vl)"/>`);
+    add(`<div style="right:150px;top:${top+40}px;font:700 40px Kufi;color:#F2B45A;letter-spacing:1px">قال رسول الله ﷺ</div>`);
+    txtCol='#EDE6DA';
+  }
+  add(`<div style="right:${TH===2||TH===4?150:170}px;left:${TH===2?150:170}px;top:${top+150}px;font:400 58px/1.9 ${TH===4?'Amiri':'Amiri'};color:${txtCol};text-align:${TH===2||TH===4?'right':'center'}">«${words}»</div>`);
+  // الختم يسار تحت النص
+  const sx=270, sy=top+h-125;
+  if(TH===1) svg(`<circle cx="${sx}" cy="${sy}" r="92" fill="none" stroke="#E8B98A" stroke-width="3"/><circle cx="${sx}" cy="${sy}" r="80" fill="rgba(232,185,138,.14)" stroke="#E8B98A" stroke-width="1"/>${star8(sx,sy,100,'#E8B98A',1,.5)}<text x="${sx}" y="${sy+14}" text-anchor="middle" font-family="Messiri" font-weight="700" font-size="34" fill="#F7CFA6">${sealTxt}</text>`);
+  if(TH===2) svg(`<defs><filter id="rs"><feTurbulence baseFrequency="1.4" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.6"/><feComposite in="SourceGraphic" operator="in"/></filter></defs>
+    <g filter="url(#rs)" transform="rotate(-8 ${sx} ${sy})"><rect x="${sx-110}" y="${sy-56}" width="220" height="112" rx="10" fill="none" stroke="#9C3D2E" stroke-width="6"/><rect x="${sx-98}" y="${sy-44}" width="196" height="88" rx="6" fill="none" stroke="#9C3D2E" stroke-width="2"/><text x="${sx}" y="${sy+16}" text-anchor="middle" font-family="Ruqaa" font-weight="700" font-size="44" fill="#9C3D2E">${sealTxt}</text></g>`);
+  if(TH===3) svg(`${star8(sx,sy,104,'#CFD8DC',3,1)}<circle cx="${sx}" cy="${sy}" r="66" fill="rgba(207,216,220,.18)" stroke="#CFD8DC" stroke-width="1.5"/><text x="${sx}" y="${sy+12}" text-anchor="middle" font-family="Kufi" font-weight="700" font-size="30" fill="#F2F7F8">${sealTxt}</text>`);
+  if(TH===4) svg(`<defs><filter id="sg4" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter></defs><polygon points="${sx},${sy-90} ${sx+90},${sy} ${sx},${sy+90} ${sx-90},${sy}" fill="none" stroke="#F2B45A" stroke-width="4" filter="url(#sg4)" opacity=".8"/><polygon points="${sx},${sy-90} ${sx+90},${sy} ${sx},${sy+90} ${sx-90},${sy}" fill="rgba(242,180,90,.1)" stroke="#F2B45A" stroke-width="2"/><text x="${sx}" y="${sy+11}" text-anchor="middle" font-family="Kufi" font-weight="700" font-size="30" fill="#F2B45A">${sealTxt}</text>`);
+  scene(1010);
+  caption(1440,[['وما',0],['زاد',0],['الله',0],['عبدًا',0],['بعفوٍ',1],['إلا',0],['عِزًّا',1]]);
+}
+
+// ---------- بطاقة الختام ----------
+function closing(){
+  add(`<div class="c" style="top:640px;font:700 62px ${T.head};color:${T.line}">كان خلقه القرآن</div>`);
+  const y=780,h=380;
+  if(TH===1) svg(`<path d="M220 ${y+h} V${y+150} Q220 ${y} 540 ${y-10} Q860 ${y} 860 ${y+150} V${y+h} Z" fill="rgba(11,20,36,.45)" stroke="#E8B98A" stroke-width="2.4"/>${star8(540,y+60,18,'#E8B98A',1.6,.9)}`);
+  if(TH===2) svg(`<rect x="230" y="${y}" width="620" height="${h}" fill="none" stroke="#3B2A1E" stroke-width="2.2"/><rect x="244" y="${y+14}" width="592" height="${h-28}" fill="none" stroke="#9C3D2E" stroke-width="1.2"/>`);
+  if(TH===3){const o=50;svg(`<path d="M${230+o} ${y} H${850-o} L850 ${y+o} V${y+h-o} L${850-o} ${y+h} H${230+o} L230 ${y+h-o} V${y+o} Z" fill="rgba(255,255,255,.08)" stroke="#CFD8DC" stroke-width="2.4"/>${star8(540,y,22,'#CFD8DC',2,1)}`)}
+  if(TH===4) svg(`<defs><radialGradient id="cg"><stop offset="0" stop-color="#F2B45A" stop-opacity=".25"/><stop offset="1" stop-color="#F2B45A" stop-opacity="0"/></radialGradient></defs><circle cx="540" cy="${y+h/2}" r="300" fill="url(#cg)"/><rect x="240" y="${y}" width="600" height="2" fill="#F2B45A"/><rect x="240" y="${y+h}" width="600" height="2" fill="#F2B45A"/>`);
+  add(`<div class="c" style="top:${y+110}px;font:700 150px ${T.head==='Ruqaa'?'Ruqaa':T.head};color:${T.key};${TH===4?'text-shadow:0 0 40px rgba(242,180,90,.6)':''}">العفو</div>`);
+}
+({verse,hadith,closing})[SC]();
+</script></body></html>
