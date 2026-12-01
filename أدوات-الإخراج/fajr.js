@@ -366,3 +366,125 @@ CUES.restraint=(lt,D,c,a)=>{const m0=mk(c,0),m1=mk(c,1),m2=mk(c,2),m3=mk(c,3);
       ctx.globalAlpha=a*calm*Math.sin(f*Math.PI)*0.85;ctx.fillStyle=C.gold2;ctx.fillRect(x-1,y-6,2,12)}ctx.globalAlpha=1}
   if(gl>0){halo(ox,ty,120,a*0.5*gl);for(let i=0;i<3;i++){const l=lt-m3-i*0.4;if(l<0||l>2.2)continue;ctx.save();ctx.globalAlpha=a*0.45*(1-l/2.2);ctx.strokeStyle=C.gold2;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(ox,ty,30+l*120,12+l*40,0,0,7);ctx.stroke();ctx.restore()}}
 };
+
+/* ================= حركات مستوحاة من بلقن الموشن (مكتوبة من جديد لمحرّكنا) ================= */
+const ENV=t=>{const e=TL.env;if(!e)return 0;const i=t*30,a=Math.floor(i);if(a<0||a>=e.length-1)return 0;return lerp(e[a],e[a+1],i-a)};
+const settle=x=>{x=clamp(x);const c1=1.3,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)}; // تجاوز خفيف ثم استقرار
+const SAMP={};
+/* نقاط من كلمة: ترسم الكلمة بكانفس جانبي وتأخذ N نقطة من داخل حروفها (ثابتة البذرة) */
+function textPts(txt,size,N,fam='Messiri',seed=1){const key=txt+size+N+fam+seed;if(SAMP[key])return SAMP[key];
+  const c=document.createElement('canvas');c.width=1080;c.height=Math.ceil(size*1.8);const g=c.getContext('2d');
+  g.font=`700 ${size}px ${fam}`;g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.fillStyle='#fff';g.fillText(txt,540,c.height/2);
+  const D=g.getImageData(0,0,c.width,c.height).data,cand=[];
+  for(let y=0;y<c.height;y+=3)for(let x=0;x<c.width;x+=3)if(D[(y*c.width+x)*4+3]>140)cand.push([x-540,y-c.height/2]);
+  const out=[];let s=seed*9973;for(let i=0;i<N;i++){s=(s*16807)%2147483647;out.push(cand[s%cand.length])}
+  return SAMP[key]=out}
+
+/* 104 تيار الخطوط: خطوط رفيعة تنساب، ثم تتجمّع كلمةً ويبقى التيار يمشي داخلها، ثم تفلت */
+function flowPos(i,t,o){const r1=rnd(i*3+1),r2=rnd(i*3+2),r3=rnd(i*3+3);const span=W+300,v=70+r2*90;
+  const x=((r1*span-v*t)%span+span)%span-150;const y0=o.y0+r3*(o.y1-o.y0);
+  return [x,y0+26*Math.sin(x*0.006+t*0.8+r1*6)+14*Math.sin(x*0.017-t*1.3+r2*5)]}
+CUES.flowWord=(lt,D,c,a)=>{const t=lt;const o={y0:-360,y1:360};const N=c.n||1700,P=textPts(c.word,c.size||330,N);
+  const gA=mk(c,0),rel=mk(c,1);const dur=1.3;
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
+  for(let i=0;i<N;i++){const st=rnd(i+77)*0.45;
+    const k=ease(clamp((t-(gA-dur-st))/dur))*(1-ease(clamp((t-rel-st*0.6)/1.1)));
+    const pos=tt=>{const f=flowPos(i,tt,o);if(k<=0)return f;const p=P[i],orb=5+rnd(i+5)*7,w=1.5+rnd(i+9)*2;
+      const T=[p[0]+orb*Math.cos(tt*w+i),p[1]+orb*Math.sin(tt*w+i)];const sw=Math.sin(k*Math.PI)*60*(rnd(i+11)-0.5);
+      return [lerp(f[0],T[0],k)+sw,lerp(f[1],T[1],k)-sw*0.5]};
+    const p1=pos(t),p0=pos(t-0.16);
+    ctx.globalAlpha=Math.min(1,a*(0.32+0.6*k)*(i%6===0?1.5:1));ctx.strokeStyle=i%6===0?C.gold2:'#E9C3A0';ctx.lineWidth=i%6===0?1.8:1.2;
+    ctx.beginPath();ctx.moveTo(p0[0],p0[1]);ctx.lineTo(p1[0],p1[1]);ctx.stroke()}
+  ctx.restore()};
+
+/* 103 تحوّل النقاط: النقاط نفسها تتجمّع كلمةً، ثم تتطاير غباراً وتنطفئ (المحو والطمس) */
+CUES.dotWord=(lt,D,c,a)=>{const N=c.n||620,P=textPts(c.word,c.size||300,N);const done=mk(c,0),blow=mk(c,1),gone=mk(c,2);
+  for(let i=0;i<N;i++){const st=rnd(i+3)*0.5;const k=ease(clamp((lt-(done-1.2-st))/1.2));
+    const sx=(rnd(i+21)-0.5)*1000,sy=(rnd(i+31)-0.5)*700;const p=P[i];
+    let x=lerp(sx,p[0],k)+Math.sin(k*Math.PI)*80*(rnd(i+41)-0.5),y=lerp(sy,p[1],k)-Math.sin(k*Math.PI)*60;
+    const b=clamp((lt-blow-rnd(i+51)*0.6)/1.6);if(b>0){const e=eout(b);x+=(p[0]*0.6+(rnd(i+61)-0.5)*300)*e;y+=(-140-rnd(i+71)*200)*e}
+    const fade=1-clamp((lt-gone-rnd(i+81)*0.5)/0.9);const al=a*Math.min(1,k*1.5+0.15)*fade*(0.75+0.25*Math.sin(lt*4+i));if(al<=0.01)continue;
+    ctx.globalAlpha=al;ctx.fillStyle=k>0.97&&b<=0?C.gold2:'#FFF1DC';ctx.beginPath();ctx.arc(x,y,b>0?1.6:2.3,0,7);ctx.fill()}
+  ctx.globalAlpha=1};
+
+/* 105 قطرات تندمج/تنقسم: سائل ذهبي (حقل متصل) والكلمة داخل كل قطرة */
+let LQ=null;
+function liquid(blobs,bx,by,bw,bh,al){const S=3,gw=Math.ceil(bw/S),gh=Math.ceil(bh/S);
+  if(!LQ||LQ.width!==gw||LQ.height!==gh){LQ=document.createElement('canvas');LQ.width=gw;LQ.height=gh}
+  const g=LQ.getContext('2d'),im=g.createImageData(gw,gh),d=im.data;
+  for(let j=0;j<gh;j++){const y=by+j*S,cy=j/gh;const R=lerp(250,214,cy),G2=lerp(214,150,cy),B=lerp(176,104,cy);
+    for(let i=0;i<gw;i++){const x=bx+i*S;let f=0;for(const b of blobs){const dx=x-b.x,dy=y-b.y;f+=b.r*b.r/(dx*dx+dy*dy+1)}
+      const k=clamp((f-0.92)/0.16);if(k<=0)continue;const q=(j*gw+i)*4;const rim=clamp((f-1)/0.5);
+      d[q]=R+(1-rim)*10;d[q+1]=G2+(1-rim)*14;d[q+2]=B+(1-rim)*12;d[q+3]=255*k}}
+  g.putImageData(im,0,0);ctx.save();ctx.globalAlpha=al;ctx.imageSmoothingEnabled=true;ctx.shadowColor=`rgba(${PEACH},.55)`;ctx.shadowBlur=26;ctx.drawImage(LQ,bx,by,bw,bh);ctx.restore()}
+CUES.drops=(lt,D,c,a)=>{const m0=mk(c,0),m1=mk(c,1);
+  const k0=settle(clamp((lt-m0+0.5)/0.8)),k1=clamp((lt-m1+0.9)/0.9),e1=ease(k1),s1=settle(k1);
+  const wob=i=>1+0.03*Math.sin(lt*5+i*2);
+  const blobs=[];const R0=150*k0,Rc=118;
+  if(e1<0.97)blobs.push({x:0,y:0,r:R0*(1-e1)*wob(0)});
+  if(k1>0){blobs.push({x:lerp(0,215,s1),y:lerp(0,10,e1),r:Rc*Math.min(1,e1*1.4)*wob(1)});blobs.push({x:lerp(0,-215,s1),y:lerp(0,10,e1),r:Rc*Math.min(1,e1*1.4)*wob(2)})}
+  if(R0>2)liquid(blobs,-480,-220,960,440,a);
+  const tx=(s,x,y,al,sz)=>{if(al<=0)return;ctx.save();ctx.globalAlpha=al;ctx.font=font(sz,700);ctx.fillStyle='#1B2238';ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';ctx.fillText(s,x,y+4);ctx.restore()};
+  tx(c.words[0],0,0,a*clamp((lt-m0)/0.4)*(1-clamp(k1*3)),62);
+  tx(c.words[1],215,10,a*clamp((k1-0.8)/0.2),48);tx(c.words[2],-215,10,a*clamp((k1-0.8)/0.2),48)};
+
+/* عمق الميدان: بطاقات العلماء مصفوفة في العمق، والكاميرا تتقدّم إليها واحدة واحدة،
+   والبطاقة الحاضرة واضحة والباقي مغبّش؛ وتحت اسمه أعمدة تتحرك مع صوت الشيخ الحقيقي */
+CUES.scholarCards=(lt,D,c,a)=>{const t=c.t0+lt;const names=c.names,F=c.marks.map(m=>m-c.t0),Z=640;
+  const Pz=k=>k<0?-Z*1.6:k*Z*1.15-Z;let cam=Pz(-1);for(let k=0;k<F.length;k++){if(lt>=F[k]-0.9)cam=lerp(Pz(k-1),Pz(k),ease(clamp((lt-F[k]+0.9)/1.1)))}
+  const order=names.map((n,k)=>k).sort((p,q)=>q-p);
+  for(const k of order){const z=k*Z*1.15-cam;if(z<120)continue;const s=Z/z;const al=a*clamp((z-120)/260)*clamp((3.2-s*0)*1)*clamp(1.6-(s-1)*1.2);if(al<=0.01)continue;
+    const x=540+(k%2?-1:1)*420*(1-s),y=c.cy-300*(1-s);const bl=Math.min(16,Math.abs(z-Z)/45);
+    ctx.save();ctx.globalAlpha=al;if(bl>0.4)ctx.filter=`blur(${bl.toFixed(1)}px)`;ctx.translate(x,y);ctx.scale(s,s);
+    const w=640,h=230;ctx.fillStyle='rgba(9,14,30,0.7)';ctx.beginPath();ctx.roundRect(-w/2,-h/2,w,h,40);ctx.fill();
+    ctx.strokeStyle=C.gold;ctx.lineWidth=2.4;ctx.stroke();ctx.globalAlpha=al*0.5;ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(-w/2+14,-h/2+14,w-28,h-28,30);ctx.stroke();ctx.globalAlpha=al;
+    ctx.font=font(64,700);ctx.fillStyle=C.gold2;ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';ctx.shadowColor=`rgba(${PEACH},.5)`;ctx.shadowBlur=14;ctx.fillText(names[k],0,-28);ctx.shadowBlur=0;
+    // أعمدة الصوت: تعمل فقط للبطاقة الحاضرة وهو ينقل قولها
+    const live=lt>=F[k]&&(k===F.length-1||lt<F[k+1]-0.6)&&Math.abs(z-Z)<120;
+    const n=33,bw=460;for(let i=0;i<n;i++){const d=Math.abs(i-(n-1)/2)/((n-1)/2);const v=live?ENV(lt+c.t0-d*0.5):0;const hh=6+70*v*(1-d*0.35);
+      ctx.fillStyle=i%2?C.gold:C.gold2;ctx.globalAlpha=al*(live?0.9:0.35);ctx.beginPath();ctx.roundRect(-bw/2+i*(bw/(n-1))-3,58-hh/2,6,hh,3);ctx.fill()}
+    ctx.restore()}};
+
+/* ===== 74 الآية بسكينة + 84 زخرفة تتفتّح خلفها (مكتوبة من جديد) =====
+   الكلمات تظهر بهدوء كلمة كلمة (غباش يصفى + صعود خفيف) ولا حركة غير ذلك على نص القرآن */
+function girihBloom(cx,cy,k,t,al){if(al<=0)return;ctx.save();ctx.translate(cx,cy);ctx.rotate(t*0.03);ctx.strokeStyle=C.gold;ctx.lineCap='round';
+  for(let j=1;j<=6;j++){const kk=eout(clamp(k*1.6-(j-1)*0.13));if(kk<=0)continue;const R=70*j*kk;ctx.globalAlpha=al*0.42*(1-j/7.5);ctx.lineWidth=1.5;
+    ctx.beginPath();for(let i=0;i<=32;i++){const an=i*Math.PI/16-Math.PI/2,r=i%2?R*0.8:R;i?ctx.lineTo(r*Math.cos(an),r*Math.sin(an)):ctx.moveTo(r*Math.cos(an),r*Math.sin(an))}ctx.stroke();
+    if(j%2===0){ctx.beginPath();for(let i=0;i<16;i++){const an=i*Math.PI/8-Math.PI/2;ctx.moveTo(Math.cos(an)*R*0.8,Math.sin(an)*R*0.8);ctx.lineTo(Math.cos(an+Math.PI/16)*(R+70*kk)*0.8,Math.sin(an+Math.PI/16)*(R+70*kk)*0.8)}ctx.stroke()}}
+  ctx.restore()}
+function ayahMarker(x,y,num,al){ctx.save();ctx.globalAlpha=al;ctx.translate(x,y);ctx.strokeStyle=C.gold;ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,30,0,7);ctx.stroke();
+  ctx.save();ctx.rotate(Math.PI/8);star8(40,30);ctx.lineWidth=1.2;ctx.stroke();ctx.restore();
+  ctx.font=font(30,700);ctx.fillStyle=C.gold2;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(AR(num),0,3);ctx.restore()}
+function ayahCalm(t,s,s0,s1){
+  const fin=clamp((t-s0)/0.7),fout=s1<TL.dur?1-clamp((t-(s1-0.5))/0.5):1;const a=Math.min(fin,fout);if(a<=0)return;
+  const cy=s.cy||760,fs=s.fs||80,lh=fs*1.95,maxW=s.maxW||860,F=font(fs,400,'AmiriQuran');
+  girihBloom(W/2,cy,clamp((t-s0)/3.2),t,a);
+  const g=ctx.createRadialGradient(W/2,cy,0,W/2,cy,460);g.addColorStop(0,`rgba(7,12,26,${0.55*a})`);g.addColorStop(1,'rgba(7,12,26,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(W/2,cy,460,0,7);ctx.fill();
+  const words=grpWords(s.g).filter(w=>!w.br);ctx.font=F;const sp=18,MK=80;
+  const lines=[];let cur=[],cw=0;for(const w of words){const ww=ctx.measureText(w.w).width;if(cur.length&&cw+sp+ww>maxW){lines.push({it:cur,w:cw});cur=[];cw=0}cur.push({w,ww});cw+=(cur.length>1?sp:0)+ww}
+  if(cur.length)lines.push({it:cur,w:cw});lines[lines.length-1].w+=MK;
+  const y0=cy-(lines.length-1)*lh/2;
+  // اسم السورة فوق
+  const hk=clamp((t-s0-0.3)/0.8);ctx.save();ctx.globalAlpha=a*hk;ctx.font=font(40,700);ctx.fillStyle=C.gold;ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';
+  const ty=y0-lh*0.62-40;ctx.fillText(`سورة ${s.surah}`,W/2,ty);ctx.strokeStyle=C.gold;ctx.lineWidth=1.2;const L=150*eout(hk);ctx.beginPath();ctx.moveTo(W/2+120,ty);ctx.lineTo(W/2+120+L,ty);ctx.moveTo(W/2-120,ty);ctx.lineTo(W/2-120-L,ty);ctx.stroke();ctx.restore();
+  ctx.save();ctx.textBaseline='middle';ctx.direction='rtl';ctx.textAlign='right';ctx.font=F;let y=y0,lastX=0;
+  for(const Lr of lines){let x=W/2+Lr.w/2;for(const {w,ww} of Lr.it){const k=clamp((t-w.t0+0.12)/0.7);
+      if(k>0){ctx.save();ctx.globalAlpha=a*ease(k);const b=(1-eout(k))*9;if(b>0.3)ctx.filter=`blur(${b.toFixed(1)}px)`;
+        ctx.fillStyle=w.k?C.gold2:'#FFFFFF';if(w.k){ctx.shadowColor=`rgba(${PEACH},.6)`;ctx.shadowBlur=20}ctx.fillText(w.w,x,y+(1-eout(k))*14);ctx.restore()}
+      x-=ww+sp}lastX=x;y+=lh}
+  ctx.restore();
+  const last=words[words.length-1];const mk_=clamp((t-last.t0-0.3)/0.5);if(mk_>0)ayahMarker(lastX-MK/2+12,y-lh+6,s.num,a*mk_);
+  if(mk_>0){ctx.save();ctx.globalAlpha=a*mk_;ctx.font=font(38,400);ctx.fillStyle=C.gold;ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';
+    ctx.fillText(`سورة ${s.surah} — الآية ${AR(s.num)}`,W/2,y-lh+lh*0.5+70);ctx.restore()}
+}
+const _stage=stage;
+stage=function(t){const s=sceneAt(t);if(s.id==='ayahCalm'){const s1=nextT(s);ayahCalm(t,s,s.t0,s1);const st={capY:s.capY||1420,hide:new Set()};for(const ph of grp(s.g))st.hide.add(ph);return st}return _stage(t)};
+
+/* ثلاث قطرات (معاني الأعمال الثلاثة، لا نصّ الآية) تندمج في قطرة واحدة يصعد منها نور */
+CUES.drops3=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const X3=[270,0,-270];
+  const me=ease(clamp((lt-M[3]+0.9)/0.9)),ms=settle(clamp((lt-M[3]+0.9)/0.9));const wob=i=>1+0.03*Math.sin(lt*5+i*2);
+  const blobs=[];for(let i=0;i<3;i++){const k=settle(clamp((lt-M[i]+0.2)/0.7));if(k<=0)continue;blobs.push({x:lerp(X3[i],0,ms),y:0,r:lerp(100*k,98,me)*wob(i)})}
+  if(blobs.length)liquid(blobs,-500,-230,1000,460,a);
+  for(let i=0;i<3;i++){const k=clamp((lt-M[i]-0.2)/0.4)*(1-clamp(me*3));if(k<=0)continue;ctx.save();ctx.globalAlpha=a*k;ctx.font=font(30,700);ctx.fillStyle='#1B2238';ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';ctx.fillText(c.words[i],X3[i],4);ctx.restore()}
+  const gl=clamp((lt-M[4])/0.8);if(gl>0){halo(0,0,260,a*0.45*gl);for(let i=0;i<36;i++){const f=((lt-M[4])*0.45+rnd(i))%1;if(lt-M[4]<rnd(i)*0.8)continue;
+    ctx.globalAlpha=a*gl*Math.sin(f*Math.PI);ctx.fillStyle=C.gold2;ctx.beginPath();ctx.arc((rnd(i+4)-0.5)*200,-60-f*260,2.2,0,7);ctx.fill()}ctx.globalAlpha=1}};
