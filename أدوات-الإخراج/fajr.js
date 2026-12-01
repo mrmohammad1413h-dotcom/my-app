@@ -373,8 +373,8 @@ const settle=x=>{x=clamp(x);const c1=1.3,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*
 const SAMP={};
 /* نقاط من كلمة: ترسم الكلمة بكانفس جانبي وتأخذ N نقطة من داخل حروفها (ثابتة البذرة) */
 function textPts(txt,size,N,fam='Messiri',seed=1){const key=txt+size+N+fam+seed;if(SAMP[key])return SAMP[key];
-  const c=document.createElement('canvas');c.width=1080;c.height=Math.ceil(size*1.8);const g=c.getContext('2d');
-  g.font=`700 ${size}px ${fam}`;g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.fillStyle='#fff';g.fillText(txt,540,c.height/2);
+  const c=document.createElement('canvas');c.width=1080;const LN=txt.split('|');c.height=Math.ceil(size*(0.8+LN.length*1.05));const g=c.getContext('2d');
+  g.font=`700 ${size}px ${fam}`;g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.fillStyle='#fff';LN.forEach((l,i)=>g.fillText(l,540,c.height/2+(i-(LN.length-1)/2)*size*1.05));
   const D=g.getImageData(0,0,c.width,c.height).data,cand=[];
   for(let y=0;y<c.height;y+=3)for(let x=0;x<c.width;x+=3)if(D[(y*c.width+x)*4+3]>140)cand.push([x-540,y-c.height/2]);
   const out=[];let s=seed*9973;for(let i=0;i<N;i++){s=(s*16807)%2147483647;out.push(cand[s%cand.length])}
