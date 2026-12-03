@@ -3,7 +3,7 @@
 usage: python3 specs.py  → يكتب clipNN.json بجانبه"""
 import json, os
 D = os.path.dirname(os.path.abspath(__file__))
-TOTAL = 21
+TOTAL = 20
 EPISODE = 'العفو'
 def P(a,b,text,**o): d={'span':[a,b],'text':text}; d.update(o); return d
 def Q(art,at,end,**o): d={'art':art,'at':at,'end':end}; d.update(o); return d
@@ -137,6 +137,15 @@ C[5] = dict(range=[179.9,209.5], phrases=[
   {'at':197.2,'id':'ayah','g':'a2','surah':'التغابن','num':14,'cy':640,'fs':66,'bloom':True}],
  cues=[Q('steps',183.6,193.1,y=1360,words=['الإنفاق','كظم الغيظ','العفو عن الناس','الإحسان'],marks=[184.18,186.74,188.64,191.96]),
   Q('fadeMark',203.3,209.5,y=1330,words=['العفو','الصفح','المغفرة'],marks=[203.94,204.58,205.46,207.32])])
+
+# ── دمج ٠٤ و٠٥ في مقطع واحد (طلب المستخدم)، مع حذف «ومن الآيات كذلك» المكررة ──
+_a,_b=C[4],C[5]
+for _x in _b['phrases']+_b['scenes']:
+    if _x.get('g') in ('a1','a2'): _x['g']={'a1':'b1','a2':'b2'}[_x['g']]
+C[4]=dict(range=[_a['range'][0],_b['range'][1]], skip=[[179.95,181.22]],
+  phrases=_a['phrases']+[P(181.26,182.84,"قوله سبحانه وتعالى:")]+[p for p in _b['phrases'] if p['span'][0]>181],
+  scenes=_a['scenes']+_b['scenes'], cues=_a['cues']+_b['cues'])
+del C[5]
 
 for n,c in C.items():
     c['n']=n; c['total']=TOTAL; c['episode']=EPISODE

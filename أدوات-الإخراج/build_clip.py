@@ -7,6 +7,10 @@ cm = json.load(open(f'{EP}/cutmap.json'))
 chunks, removed = cm['chunks'], cm['removed']
 T0, T1 = spec['range']
 rem = [(max(s,T0), min(e,T1)) for s,e in removed if e > T0 and s < T1]
+# مقاطع تُحذف بطلب (مثل عبارة انتقال): تُضاف إلى السكتات المحذوفة وتُدمج
+for a,b in spec.get('skip',[]):
+    rem=[(s,e) for s,e in rem if e<=a or s>=b]+[(a,b)]
+rem.sort()
 def m(t):  # original -> clip time
     t = min(max(t,T0),T1); d = t - T0
     for s,e in rem:
