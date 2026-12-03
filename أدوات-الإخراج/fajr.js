@@ -215,6 +215,7 @@ function ayah(t,s,s0,s1){
   ctx.font=F;let nl=1,cw=0;for(const wd of words){const ww=ctx.measureText(wd.w).width;if(cw&&cw+16+ww>maxW){nl++;cw=0}cw+=(cw?16:0)+ww}
   const cy=s.cy||700,w=860,x0=W/2-w/2,bodyH=nl*lh+90,archH=150,top=cy-bodyH/2-archH,bot=cy+bodyH/2;
   const mk_=(m)=>{const p=new Path2D();p.moveTo(x0+m,bot-m);p.lineTo(x0+m,top+archH);p.quadraticCurveTo(x0+m,top+m*0.6,W/2,top+m);p.quadraticCurveTo(x0+w-m,top+m*0.6,x0+w-m,top+archH);p.lineTo(x0+w-m,bot-m);p.closePath();return p};
+  if(s.bloom)girihBloom(W/2,cy-40,clamp((t-s0)/3.2),t,a);
   const P=mk_(0),Pi=mk_(22);const k=clamp((t-s0)/1.4),per=2*(bot-top)+w*1.8;
   ctx.save();ctx.globalAlpha=a*clamp((t-s0)/0.8);ctx.fillStyle='rgba(7,12,26,0.55)';ctx.fill(P);ctx.globalAlpha=a;
   ctx.lineCap='round';ctx.strokeStyle=C.gold;ctx.lineWidth=2.6;ctx.shadowColor=`rgba(${PEACH},.5)`;ctx.shadowBlur=12;
@@ -222,7 +223,7 @@ function ayah(t,s,s0,s1){
   ctx.globalAlpha=a*clamp((t-s0-0.8)/0.6);ctx.save();ctx.translate(W/2,top+62);ctx.rotate(t*0.2);star8(22,13);ctx.strokeStyle=C.gold;ctx.lineWidth=1.8;ctx.stroke();ctx.restore();
   ctx.globalAlpha=a;
   flowText(words,t,W/2,cy-(nl-1)*lh/2-25,maxW,lh,F,'#FFFFFF',C.gold2,`rgba(${PEACH},.7)`,true);
-  const last=grp(s.g).slice(-1)[0];const ks=clamp((t-last.t1)/0.6);
+  const last=grp(s.g).slice(-1)[0];const ks=clamp((t-last.t0-0.3)/0.5);
   if(ks>0){ctx.globalAlpha=a*ks;ctx.font=font(40,400);ctx.fillStyle=C.gold;ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';
     ctx.fillText(`سورة ${s.surah} — الآية ${AR(s.num)}`,W/2,bot+56)}
   ctx.restore();

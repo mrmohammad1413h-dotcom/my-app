@@ -59,11 +59,13 @@
   },
   {
    "at": 162.6,
-   "id": "ayahCalm",
+   "id": "ayah",
    "g": "a1",
    "surah": "النساء",
    "num": 99,
-   "cy": 800
+   "cy": 800,
+   "fs": 76,
+   "bloom": true
   },
   {
    "at": 169.9,
@@ -72,11 +74,13 @@
   },
   {
    "at": 172.4,
-   "id": "ayahCalm",
+   "id": "ayah",
    "g": "a2",
    "surah": "النساء",
    "num": 149,
-   "cy": 640
+   "cy": 660,
+   "fs": 72,
+   "bloom": true
   }
  ],
  "cues": [
