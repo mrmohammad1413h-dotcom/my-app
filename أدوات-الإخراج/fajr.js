@@ -489,3 +489,29 @@ CUES.drops3=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const X3=[270,0,-27
   for(let i=0;i<3;i++){const k=clamp((lt-M[i]-0.2)/0.4)*(1-clamp(me*3));if(k<=0)continue;ctx.save();ctx.globalAlpha=a*k;ctx.font=font(30,700);ctx.fillStyle='#1B2238';ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';ctx.fillText(c.words[i],X3[i],4);ctx.restore()}
   const gl=clamp((lt-M[4])/0.8);if(gl>0){halo(0,0,260,a*0.45*gl);for(let i=0;i<36;i++){const f=((lt-M[4])*0.45+rnd(i))%1;if(lt-M[4]<rnd(i)*0.8)continue;
     ctx.globalAlpha=a*gl*Math.sin(f*Math.PI);ctx.fillStyle=C.gold2;ctx.beginPath();ctx.arc((rnd(i+4)-0.5)*200,-60-f*260,2.2,0,7);ctx.fill()}ctx.globalAlpha=1}};
+
+/* ===== مشاهد المقطع ٠٥ ===== */
+function lbl(txt,x,y,al,sz=38,col=C.gold2){if(al<=0)return;ctx.save();ctx.globalAlpha=al;ctx.font=font(sz,700);ctx.fillStyle=col;ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';ctx.shadowColor=`rgba(${PEACH},.5)`;ctx.shadowBlur=12;ctx.fillText(txt,x,y);ctx.restore()}
+/* آل عمران ١٣٤: درجات تصعد — الإنفاق، كظم الغيظ، العفو عن الناس — حتى الإحسان */
+CUES.steps=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const S=[[270,150],[0,40],[-270,-70]],top=[-270,-215];
+  S.forEach(([x,y],i)=>{const k=settle(clamp((lt-M[i]+0.3)/0.7));if(k<=0)return;ctx.save();ctx.globalAlpha=a*clamp(k);ctx.translate(x,y+(1-k)*30);
+    ctx.fillStyle='rgba(9,14,30,.65)';ctx.strokeStyle=C.gold;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-115,-14,230,28,10);ctx.fill();ctx.stroke();
+    const lit=clamp((lt-M[i]-0.2)/0.5);if(lit>0){ctx.globalAlpha=a*lit*0.8;ctx.fillStyle=C.gold2;ctx.beginPath();ctx.roundRect(-108,-7,216*lit,14,6);ctx.fill()}
+    ctx.restore();lbl(c.words[i],x,y+60,a*clamp((lt-M[i])/0.4),38)});
+  // نقطة نور تصعد الدرجات
+  let px=S[0][0],py=S[0][1]-30;const pts=[...S.map(([x,y])=>[x,y-30]),[top[0],top[1]+40]];
+  for(let i=1;i<pts.length;i++){const k=ease(clamp((lt-M[i]+0.5)/0.6));if(k<=0)break;px=lerp(pts[i-1][0],pts[i][0],k);py=lerp(pts[i-1][1],pts[i][1],k)-Math.sin(k*Math.PI)*60}
+  glowDot(px,py,7,a*clamp((lt-M[0]+0.2)/0.4));
+  const tk=clamp((lt-M[3]+0.1)/0.7);if(tk>0){halo(top[0],top[1],170,a*0.5*tk);ctx.save();ctx.translate(top[0],top[1]);ctx.rotate(lt*0.3);ctx.globalAlpha=a*tk;star8(46*eout(tk),28*eout(tk));ctx.strokeStyle=C.gold2;ctx.lineWidth=2.6;ctx.stroke();ctx.globalAlpha=a*tk*0.5;ctx.fillStyle=C.gold2;ctx.fill();ctx.restore();
+    lbl(c.words[3],top[0],top[1]-80,a*clamp((lt-M[3])/0.5),44);for(let i=0;i<2;i++){const l=lt-M[3]-0.3-i*0.5;if(l<0||l>2)continue;ctx.save();ctx.globalAlpha=a*0.45*(1-l/2);ctx.strokeStyle=C.gold2;ctx.lineWidth=2;ctx.beginPath();ctx.arc(top[0],top[1],60+l*80,0,7);ctx.stroke();ctx.restore()}}};
+/* التغابن ١٤: أثر الأذى يخفّ على ثلاث درجات — العفو ثم الصفح ثم المغفرة — حتى يغمره النور */
+CUES.fadeMark=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));
+  const st=[0,1,2].map(i=>ease(clamp((lt-M[i])/0.8)));const dark=1-0.35*st[0]-0.35*st[1]-0.3*st[2];
+  const gl=st[2];if(gl>0)halo(0,-20,220,a*0.55*gl);
+  ctx.save();ctx.globalAlpha=a*clamp(lt/0.6)*dark;ctx.fillStyle='rgba(30,14,18,.85)';ctx.strokeStyle=mix('#B5654F',C.gold2,st[0]);ctx.lineWidth=3;
+  const jag=(1-st[0])*10;ctx.beginPath();for(let j=0;j<=60;j++){const an=j/60*6.283,r=95+16*Math.sin(an*3+1)+jag*Math.sin(an*11+lt*6);j?ctx.lineTo(Math.cos(an)*r,-20+Math.sin(an)*r*0.8):ctx.moveTo(Math.cos(an)*r,-20+Math.sin(an)*r*0.8)}
+  ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+  const X=[270,0,-270];[0,1,2].forEach(i=>{lbl(c.words[i],X[i],170,a*clamp((lt-M[i])/0.4),40);
+    if(st[i]>0){ctx.save();ctx.globalAlpha=a*st[i]*0.7;ctx.strokeStyle=C.gold;ctx.lineWidth=1.5;ctx.setLineDash([4,8]);ctx.beginPath();ctx.moveTo(X[i]*0.85,135);ctx.quadraticCurveTo(X[i]*0.4,90,0,70);ctx.stroke();ctx.restore()}});
+  const rk=clamp((lt-M[3])/0.8);if(rk>0){for(let i=0;i<40;i++){const f=((lt-M[3])*0.5+rnd(i))%1;if(lt-M[3]<rnd(i)*1.0)continue;ctx.globalAlpha=a*rk*Math.sin(f*Math.PI)*0.85;ctx.fillStyle=C.gold2;ctx.fillRect((rnd(i+7)-0.5)*300-1,-260+f*240,2,12)}ctx.globalAlpha=1;
+    for(let i=0;i<2;i++){const l=lt-M[3]-0.4-i*0.5;if(l<0||l>2.2)continue;ctx.save();ctx.globalAlpha=a*0.45*(1-l/2.2);ctx.strokeStyle=C.gold2;ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-20,110+l*90,0,7);ctx.stroke();ctx.restore()}}};
