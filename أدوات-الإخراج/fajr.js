@@ -515,3 +515,28 @@ CUES.fadeMark=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));
     if(st[i]>0){ctx.save();ctx.globalAlpha=a*st[i]*0.7;ctx.strokeStyle=C.gold;ctx.lineWidth=1.5;ctx.setLineDash([4,8]);ctx.beginPath();ctx.moveTo(X[i]*0.85,135);ctx.quadraticCurveTo(X[i]*0.4,90,0,70);ctx.stroke();ctx.restore()}});
   const rk=clamp((lt-M[3])/0.8);if(rk>0){for(let i=0;i<40;i++){const f=((lt-M[3])*0.5+rnd(i))%1;if(lt-M[3]<rnd(i)*1.0)continue;ctx.globalAlpha=a*rk*Math.sin(f*Math.PI)*0.85;ctx.fillStyle=C.gold2;ctx.fillRect((rnd(i+7)-0.5)*300-1,-260+f*240,2,12)}ctx.globalAlpha=1;
     for(let i=0;i<2;i++){const l=lt-M[3]-0.4-i*0.5;if(l<0||l>2.2)continue;ctx.save();ctx.globalAlpha=a*0.45*(1-l/2.2);ctx.strokeStyle=C.gold2;ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-20,110+l*90,0,7);ctx.stroke();ctx.restore()}}};
+
+/* ===== المقطع ٠٥: حديث أم حبيبة رضي الله عنها ===== */
+CUES.habiba=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt;
+  const p1=1-clamp((t-(M[4]-0.6))/0.5),p2=clamp((t-M[4]+0.2)/0.5)*(1-clamp((t-(M[9]-0.4))/0.5)),p3=clamp((t-M[9]+0.1)/0.5);
+  // ١) دعاؤها: نقطة في الوسط، وثلاث نقاط تتصل بها خيوطٌ تطول (أمتعني = طول المتاع بهم)
+  if(p1>0){const H=[330,60],P=[[110,60],[-110,60],[-330,60]];glowDot(H[0],H[1],7,a*p1*clamp((t-M[0])/0.4));
+    P.forEach(([x,y],i)=>{const k=eout(clamp((t-M[1+i])/0.8));if(k<=0)return;const L=Math.hypot(H[0]-x,0)*1.25;ctx.save();ctx.globalAlpha=a*p1*0.8;ctx.strokeStyle=C.gold;ctx.lineWidth=2;ctx.setLineDash([L*k,L]);
+      ctx.beginPath();ctx.moveTo(H[0],H[1]);ctx.quadraticCurveTo((H[0]+x)/2,H[1]-50-i*35,x,y);ctx.stroke();ctx.restore();glowDot(x,y,6,a*p1*k)})}
+  // ٢) آجال مضروبة، وآثار موطوءة، وأرزاق مقسومة
+  if(p2>0){const X=[300,0,-300];const L=['آجال مضروبة','آثار موطوءة','أرزاق مقسومة'];
+    const nud=(m,dir)=>{const l=t-m;return l>0&&l<1.2?dir*Math.sin(clamp(l/0.5)*Math.PI)*16*(1-clamp((l-0.5)/0.7)):0};
+    const push=nud(M[7],1)+nud(M[8],-1);
+    X.forEach((x,i)=>{const k=eout(clamp((t-M[4+i])/0.7));if(k<=0)return;ctx.save();ctx.translate(x,0);ctx.globalAlpha=a*p2;ctx.strokeStyle=C.gold;ctx.lineWidth=2.4;
+      if(i===0){const w=180*k;ctx.beginPath();ctx.moveTo(90,0);ctx.lineTo(90-w,0);ctx.stroke();ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-90,-26*k);ctx.lineTo(-90,26*k);ctx.stroke();
+        const dx=lerp(90,-90,clamp((t-M[4])/3.2));glowDot(Math.max(-90,dx+push),0,5,a*p2*k)}
+      if(i===1){for(let j=0;j<6;j++){const kk=clamp((t-M[5]-j*0.15)/0.3);if(kk<=0)continue;ctx.globalAlpha=a*p2*kk;ctx.fillStyle=C.gold2;ctx.beginPath();ctx.ellipse(80-j*32,(j%2?10:-10),7,4,0,0,7);ctx.fill()}}
+      if(i===2){for(let j=0;j<6;j++){const kk=clamp((t-M[6]-j*0.12)/0.4);if(kk<=0)continue;const a0=j*Math.PI/3-Math.PI/2;ctx.globalAlpha=a*p2*kk*(0.5+0.5*((j%2)?0.6:1));ctx.fillStyle=j%2?'rgba(247,207,166,.55)':'rgba(232,185,138,.85)';
+        ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,58,a0+0.04,a0+Math.PI/3-0.04);ctx.closePath();ctx.fill()}}
+      ctx.restore();lbl(L[i],x,78,a*p2*clamp((t-M[4+i])/0.5),34)})}
+  // ٣) العافية: قبّة نور تحفظ النقطة، وتضيء عند «خيرًا لك»
+  if(p3>0){const k=eout(clamp((t-M[10])/1.0)),g=clamp((t-M[11])/0.8);glowDot(0,40,7,a*p3);
+    ctx.save();ctx.globalAlpha=a*p3*k;ctx.strokeStyle=C.gold2;ctx.lineWidth=2.6;ctx.shadowColor=`rgba(${PEACH},.6)`;ctx.shadowBlur=16;ctx.beginPath();ctx.arc(0,60,130*k,Math.PI,0);ctx.stroke();
+    ctx.globalAlpha=a*p3*k*0.5;ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(0,60,112*k,Math.PI,0);ctx.stroke();ctx.beginPath();ctx.moveTo(-150,60);ctx.lineTo(150,60);ctx.stroke();ctx.restore();
+    if(g>0){halo(0,10,200,a*0.45*g);for(let i=0;i<2;i++){const l=t-M[11]-0.2-i*0.5;if(l<0||l>2)continue;ctx.save();ctx.globalAlpha=a*0.45*(1-l/2);ctx.strokeStyle=C.gold2;ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,60,140+l*80,Math.PI,0);ctx.stroke();ctx.restore()}}}
+};
