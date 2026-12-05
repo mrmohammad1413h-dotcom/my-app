@@ -39,8 +39,9 @@ function background(t,T){
   ctx.fillStyle=v;ctx.fillRect(0,0,W,H);
 }
 function overlay(t,T){
-  ctx.save();ctx.font=font(30,400,'Naskh');ctx.fillStyle=C.ivory;ctx.globalAlpha=.42;ctx.textAlign='center';ctx.direction='rtl';ctx.textBaseline='middle';
-  ctx.fillText('الشيخ محمد بن مفلح المطيري رحمه الله',W/2,108);ctx.restore();
+  {const NS=window.NAME_STYLE||TL.nameStyle||{f:'Ruqaa',w:700,sz:40,al:0.78};
+  ctx.save();ctx.font=font(NS.sz,NS.w,NS.f);ctx.fillStyle=C.gold2;ctx.globalAlpha=NS.al;ctx.textAlign='center';ctx.direction='rtl';ctx.textBaseline='middle';
+  ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=8;ctx.fillText('الشيخ محمد بن مفلح المطيري رحمه الله',W/2,108);ctx.restore();}
   const pr=clamp(t/T);ctx.save();ctx.fillStyle=`rgba(${ROSE},0.16)`;ctx.beginPath();ctx.roundRect(70,H-50,W-140,4,2);ctx.fill();
   ctx.fillStyle=C.gold;ctx.shadowColor=C.gold2;ctx.shadowBlur=10;const w=(W-140)*pr;ctx.beginPath();ctx.roundRect(W-70-w,H-50,w,4,2);ctx.fill();ctx.restore();
 }
@@ -196,7 +197,7 @@ Object.assign(CUES,{
  },
 });
 window.init=async function(tl){TL=tl;
-  for(const f of ['700 60px Amiri','400 60px AmiriQuran','700 60px Messiri','400 30px Messiri','400 30px Naskh'])await document.fonts.load(f);await document.fonts.ready;
+  for(const f of ['700 40px Kufi','700 40px Ruqaa','700 60px Amiri','400 60px AmiriQuran','700 60px Messiri','400 30px Messiri','400 30px Naskh'])await document.fonts.load(f);await document.fonts.ready;
   P1=archTile(300,420,1.6);P2=archTile(190,270,1.1);return true};
 /* القياس بخط الكابشن نفسه حتى لا تتلاصق الكلمات */
 function layoutWords(words,maxW,sizeOf,fam='Messiri'){
