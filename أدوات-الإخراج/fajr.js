@@ -39,9 +39,9 @@ function background(t,T){
   ctx.fillStyle=v;ctx.fillRect(0,0,W,H);
 }
 function overlay(t,T){
-  {const NS=window.NAME_STYLE||TL.nameStyle||{f:'Ruqaa',w:700,sz:40,al:0.78};
+  {const NS=window.NAME_STYLE||TL.nameStyle||{f:'Amiri',w:700,sz:40,al:0.8};
   ctx.save();ctx.font=font(NS.sz,NS.w,NS.f);ctx.fillStyle=C.gold2;ctx.globalAlpha=NS.al;ctx.textAlign='center';ctx.direction='rtl';ctx.textBaseline='middle';
-  ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=8;ctx.fillText('الشيخ محمد بن مفلح المطيري رحمه الله',W/2,108);ctx.restore();}
+  ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=8;ctx.fillText('الشيخ محمد بن مفلح المطيري – رحمه الله –',W/2,108);ctx.restore();}
   const pr=clamp(t/T);ctx.save();ctx.fillStyle=`rgba(${ROSE},0.16)`;ctx.beginPath();ctx.roundRect(70,H-50,W-140,4,2);ctx.fill();
   ctx.fillStyle=C.gold;ctx.shadowColor=C.gold2;ctx.shadowBlur=10;const w=(W-140)*pr;ctx.beginPath();ctx.roundRect(W-70-w,H-50,w,4,2);ctx.fill();ctx.restore();
 }
