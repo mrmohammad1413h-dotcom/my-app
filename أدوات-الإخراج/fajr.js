@@ -601,7 +601,7 @@ CUES.tawratV=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt;
     X.forEach((x,i)=>{const k=settle(clamp((t-M[3+i])/0.6));if(k<=0)return;const al=a*pB*clamp(k);const lt2=t-M[3+i];
       ctx.save();ctx.translate(x,Y);ctx.rotate(t*0.3);ctx.globalAlpha=al;star8(30*k,18*k);ctx.strokeStyle=C.gold2;ctx.lineWidth=2.4;ctx.stroke();ctx.globalAlpha=al*0.35;ctx.fillStyle=C.gold2;ctx.fill();ctx.restore();
       if(i===0){ringAt(x,Y,46,al*0.8,1.6);ringAt(x,Y,58+4*Math.sin(t*3),al*0.35,1)}            // شاهد: حلقة تحيط
-      if(i===1&&lt2>0.2){for(let j=0;j<10;j++){const f=(lt2*0.6+rnd(j+40))%1;ctx.globalAlpha=al*Math.sin(f*Math.PI)*0.8;ctx.fillStyle=C.gold2;ctx.fillRect(x+(rnd(j)-0.5)*60-1,Y+30+f*70,2,9)}ctx.globalAlpha=1} // مبشّر: نور كالمطر الخفيف
+      if(i===1){const g=eout(clamp(lt2/0.8));halo(x,Y,70+30*g,al*0.55*g);for(let j=0;j<4;j++){const an=j*Math.PI/2+t*0.8,r=44+6*Math.sin(t*3+j);glowDot(x+Math.cos(an)*r,Y+Math.sin(an)*r,2.2,al*g*0.8)}} // مبشّر: توهّج دافئ ولمعات حوله
       if(i===2)pulses(x,Y,M[5],t,34,70,al,3,'#E9A27F');                                     // نذير: نبضات تنبيه
       lbl(N[i],x,48,a*pB*clamp(lt2/0.4),32)});
     const kh=eout(clamp((t-M[6]-0.1)/0.9));if(kh>0){ctx.save();ctx.globalAlpha=a*pB*kh*0.8;ctx.strokeStyle=C.gold;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,Y+30,385*kh,140*kh,0,Math.PI,0);ctx.stroke();ctx.restore()} // حرز: قبّة تحفظ
@@ -637,18 +637,26 @@ CUES.tawrat2V=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt;
       const fin=clamp((t-M[15]-0.6)/0.6);const x=lerp(0,xs[i],Math.max(kOut,fin)),s=lerp(1.25,0.75,Math.max(kOut,fin));return{x,s,al:a*v*kIn}};
     // العين: جفنان مغلقان ينفتحان عن نور، ويخرج منه بصر يمسح
     {const {x,s,al}=slot(0);if(al>0){const op=eout(clamp((t-M[11])/0.8));ctx.save();ctx.translate(x,0);ctx.scale(s,s);ctx.globalAlpha=al;
-      if(op>0)halo(0,0,120,al*0.5*op);ctx.strokeStyle=C.gold2;ctx.lineWidth=3;ctx.fillStyle='rgba(9,14,30,.9)';
-      ctx.beginPath();ctx.moveTo(-80,0);ctx.quadraticCurveTo(0,-62*op-4,80,0);ctx.quadraticCurveTo(0,62*op+4,-80,0);ctx.closePath();ctx.fill();ctx.stroke();
-      if(op>0.1){ctx.globalAlpha=al*op;ctx.fillStyle='#FFE9CC';ctx.shadowColor='rgba(255,226,188,.9)';ctx.shadowBlur=24;ctx.beginPath();ctx.arc(0,0,20*op,0,7);ctx.fill()}
+      if(op>0)halo(0,0,120,al*0.4*op);ctx.strokeStyle=C.gold2;ctx.lineWidth=3;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(-85,0);ctx.quadraticCurveTo(0,-66*op-3,85,0);ctx.quadraticCurveTo(0,66*op+3,-85,0);ctx.closePath();ctx.stroke();
+      if(op>0.15){ctx.save();ctx.beginPath();ctx.moveTo(-85,0);ctx.quadraticCurveTo(0,-66*op-3,85,0);ctx.quadraticCurveTo(0,66*op+3,-85,0);ctx.clip();
+        ctx.globalAlpha=al*op;ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(0,0,27,0,7);ctx.stroke();ctx.fillStyle='#FFE9CC';ctx.shadowColor='rgba(255,226,188,.9)';ctx.shadowBlur=20;ctx.beginPath();ctx.arc(0,0,11,0,7);ctx.fill();ctx.restore()}
+      if(op<0.2){ctx.globalAlpha=al*(1-op*5);ctx.lineWidth=2;for(let j=-2;j<=2;j++){ctx.beginPath();ctx.moveTo(j*26,6);ctx.lineTo(j*30,18);ctx.stroke()}}
       ctx.restore()}}
     // السمع: موجات صوت يصدّها حاجز، فينكسر الحاجز وتنفذ
     {const {x,s,al}=slot(1);if(al>0){const br=eout(clamp((t-M[13])/0.7));ctx.save();ctx.translate(x,0);ctx.scale(s,s);ctx.globalAlpha=al;ctx.strokeStyle=C.gold2;ctx.lineWidth=2.6;
       for(let i=0;i<4;i++){const f=((t*0.9)+i/4)%1;const xx=lerp(-110,br>0.5?110:-12,f);ctx.globalAlpha=al*(1-f)*(br>0.5?1:clamp(1-(xx+12)/10));ctx.beginPath();ctx.arc(xx-40,0,40,-0.7,0.7);ctx.stroke()}
       ctx.globalAlpha=al;for(const sg of [-1,1]){ctx.save();ctx.translate(0,sg*br*40);ctx.rotate(sg*br*0.4);ctx.fillStyle='rgba(9,14,30,.9)';ctx.strokeStyle=C.gold;ctx.beginPath();ctx.rect(-8,sg<0?-70:0,16,70);ctx.fill();ctx.stroke();ctx.restore()}
-      if(br>0)pulses(40,0,M[13],t,20,80,al);ctx.restore()}}
+      {const ek=clamp((t-M[12])/0.6);ctx.save();ctx.translate(95,0);ctx.globalAlpha=al*ek;ctx.strokeStyle=br>0.5?C.gold2:C.gold;ctx.lineWidth=3;ctx.lineCap='round';ctx.shadowColor=`rgba(${PEACH},${0.6*br})`;ctx.shadowBlur=14*br;
+        ctx.beginPath();ctx.moveTo(-18,-62);ctx.bezierCurveTo(28,-80,58,-40,46,-4);ctx.bezierCurveTo(38,22,18,30,16,52);ctx.bezierCurveTo(14,72,-10,78,-20,62);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(-6,-38);ctx.bezierCurveTo(22,-48,34,-20,22,0);ctx.bezierCurveTo(14,14,2,14,4,30);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(-18,-62);ctx.bezierCurveTo(-30,-50,-30,-24,-22,-10);ctx.stroke();ctx.restore()}
+      if(br>0)pulses(95,0,M[13],t,30,80,al);ctx.restore()}}
     // الغُلف: أغطية ثلاثة تنزاح واحدًا بعد واحد عن نورٍ في داخلها
     {const {x,s,al}=slot(2);if(al>0){ctx.save();ctx.translate(x,0);ctx.scale(s,s);const pe=[0,1,2].map(j=>eout(clamp((t-M[15]-j*0.25)/0.6)));
-      if(pe[2]>0)halo(0,0,130,al*0.6*pe[2]);ctx.globalAlpha=al*pe[2];ctx.fillStyle='#FFE9CC';ctx.shadowColor='rgba(255,226,188,.9)';ctx.shadowBlur=26;ctx.beginPath();ctx.arc(0,0,18,0,7);ctx.fill();ctx.shadowBlur=0;
+      if(pe[2]>0){halo(0,0,130,al*0.6*pe[2]);const hb=1+0.06*Math.sin(clamp((t-M[15]-0.9)*2.4,0,99)*Math.PI*1.2)*(t>M[15]+0.9?1:0);ctx.save();ctx.scale(hb,hb);ctx.globalAlpha=al*pe[2];ctx.strokeStyle=C.gold2;ctx.lineWidth=3.2;ctx.shadowColor='rgba(255,226,188,.9)';ctx.shadowBlur=20;
+        ctx.beginPath();ctx.moveTo(0,40);ctx.bezierCurveTo(-60,0,-58,-46,-26,-46);ctx.bezierCurveTo(-10,-46,0,-34,0,-22);ctx.bezierCurveTo(0,-34,10,-46,26,-46);ctx.bezierCurveTo(58,-46,60,0,0,40);ctx.closePath();ctx.stroke();
+        ctx.globalAlpha=al*pe[2]*0.25;ctx.fillStyle=C.gold2;ctx.fill();ctx.restore()}
       for(let j=2;j>=0;j--){const r=40+j*22;ctx.save();ctx.globalAlpha=al*(1-pe[j]);ctx.translate(0,-pe[j]*60);ctx.fillStyle=j===0?'rgba(9,14,30,.92)':'rgba(9,14,30,.6)';ctx.strokeStyle=C.gold;ctx.lineWidth=2.2;
         ctx.beginPath();ctx.roundRect(-r,-r,2*r,2*r,r*0.45);ctx.fill();ctx.stroke();ctx.restore()}ctx.restore()}}
     const fin=clamp((t-M[15]-0.8)/0.6);if(fin>0){ctx.save();ctx.globalAlpha=a*v*fin*0.6;ctx.strokeStyle=C.gold2;ctx.lineWidth=1.4;ctx.setLineDash([4,8]);ctx.beginPath();ctx.moveTo(240,0);ctx.lineTo(80,0);ctx.moveTo(-80,0);ctx.lineTo(-240,0);ctx.stroke();ctx.restore()}}
