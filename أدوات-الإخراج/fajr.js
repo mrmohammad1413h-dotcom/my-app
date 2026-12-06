@@ -541,3 +541,45 @@ CUES.habiba=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt;
     ctx.globalAlpha=a*p3*k*0.5;ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(0,60,112*k,Math.PI,0);ctx.stroke();ctx.beginPath();ctx.moveTo(-150,60);ctx.lineTo(150,60);ctx.stroke();ctx.restore();
     if(g>0){halo(0,10,200,a*0.45*g);for(let i=0;i<2;i++){const l=t-M[11]-0.2-i*0.5;if(l<0||l>2)continue;ctx.save();ctx.globalAlpha=a*0.45*(1-l/2);ctx.strokeStyle=C.gold2;ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,60,140+l*80,Math.PI,0);ctx.stroke();ctx.restore()}}}
 };
+
+/* ===== المقطع ٠٦: صفته ﷺ في التوراة ===== */
+function bookIcon(x,y,s,al,lines,glow){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.globalAlpha=al;ctx.strokeStyle=C.gold;ctx.lineWidth=2.4/s;
+  if(glow>0)halo(0,0,130,al*glow*0.5);
+  ctx.beginPath();ctx.moveTo(0,-50);ctx.quadraticCurveTo(-55,-62,-100,-50);ctx.lineTo(-100,50);ctx.quadraticCurveTo(-55,38,0,50);ctx.quadraticCurveTo(55,38,100,50);ctx.lineTo(100,-50);ctx.quadraticCurveTo(55,-62,0,-50);ctx.lineTo(0,50);ctx.stroke();
+  for(let i=0;i<3;i++){ctx.globalAlpha=al*(i<lines?0.95:0.3);ctx.strokeStyle=i<lines?C.gold2:C.gold;ctx.beginPath();ctx.moveTo(-85,-28+i*24);ctx.quadraticCurveTo(-50,-36+i*24,-15,-28+i*24);ctx.moveTo(15,-28+i*24);ctx.quadraticCurveTo(50,-36+i*24,85,-28+i*24);ctx.stroke()}
+  ctx.restore()}
+CUES.tawrat=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt;
+  const pA=1-clamp((t-(M[3]-0.5))/0.5),pB=clamp((t-M[3]+0.3)/0.5);
+  if(pA>0){const k1=clamp((t-M[0])/0.7),k2=clamp((t-M[1])/0.7),k3=clamp((t-M[2])/0.7);
+    bookIcon(230,0,1,a*pA*k1,Math.floor(clamp((t-M[1])/1.2)*3+0.01),k2);lbl('التوراة',230,92,a*pA*k2,34);
+    bookIcon(-230,0,1,a*pA*k3,3,k3);lbl('القرآن',-230,92,a*pA*k3,34);
+    if(k3>0){for(let i=0;i<3;i++){const f=((t-M[2])*0.6+i/3)%1;const x=lerp(120,-120,f);glowDot(x,-30+Math.sin(f*Math.PI)*-40,3.5,a*pA*Math.sin(f*Math.PI)*k3)}
+      ctx.save();ctx.globalAlpha=a*pA*k3*0.6;ctx.strokeStyle=C.gold2;ctx.lineWidth=1.4;ctx.setLineDash([3,8]);ctx.beginPath();ctx.moveTo(120,-30);ctx.quadraticCurveTo(0,-90,-120,-30);ctx.stroke();ctx.restore()}}
+  if(pB>0){const X=[330,110,-110,-330],N=['شاهدًا','مبشّرًا','نذيرًا','حرزًا'];
+    X.forEach((x,i)=>{const k=settle(clamp((t-M[3+i])/0.6));if(k<=0)return;ctx.save();ctx.translate(x,-10);ctx.rotate(t*0.3);ctx.globalAlpha=a*pB*clamp(k);star8(26*k,16*k);ctx.strokeStyle=C.gold2;ctx.lineWidth=2.2;ctx.stroke();ctx.restore();lbl(N[i],x,50,a*pB*clamp((t-M[3+i])/0.4),32)});
+    const k=clamp((t-M[7])/0.8),g=clamp((t-M[8])/0.8);if(k>0){ctx.save();ctx.globalAlpha=a*pB*k*0.7;ctx.strokeStyle=C.gold;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-360,110);ctx.lineTo(360,110);ctx.stroke();ctx.restore()}
+    if(g>0){halo(0,150,140,a*pB*0.5*g);lbl('المتوكّل',0,155,a*pB*g,44)}}
+};
+CUES.tawrat2=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt;
+  const ph=[0,M[3]-0.4,M[7]-0.4,M[9]-0.4,1e9];const vis=i=>clamp((t-ph[i]+0.1)/0.5)*(1-clamp((t-ph[i+1]+0.1)/0.5));
+  // ١) ليس بفظ ولا غليظ ولا سخّاب: موجة صاخبة حادة تهدأ خطًا ناعمًا
+  let v=vis(0);if(v>0){const calm=ease(clamp((t-M[0])/0.6))*0.34+ease(clamp((t-M[1])/0.6))*0.33+ease(clamp((t-M[2])/0.6))*0.33;
+    ctx.save();ctx.globalAlpha=a*v;ctx.strokeStyle=mix('#D9826A',C.gold2,calm);ctx.lineWidth=3;ctx.beginPath();
+    for(let i=0;i<=120;i++){const x=-380+i*760/120,amp=(1-calm)*70*(0.5+0.5*Math.sin(i*0.9+t*9))*Math.sin(i*Math.PI/120)+6*Math.sin(i*0.12+t*2);const y=(i%2?1:-1)*amp*(1-calm)+amp*calm*0.15;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();ctx.restore()}
+  // ٢) لا يدفع بالسيئة السيئة، ولكن يعفو ويغفر: موجة داكنة تأتي فيستقبلها نور فتذوب
+  v=vis(1);if(v>0){const come=ease(clamp((t-M[3])/1.2)),dis=ease(clamp((t-M[5])/1.2));
+    const x=lerp(-420,-60,come);ctx.save();ctx.globalAlpha=a*v*(1-dis);ctx.fillStyle='rgba(40,18,22,.9)';ctx.strokeStyle='#B5654F';ctx.lineWidth=2.5;ctx.beginPath();
+    for(let j=0;j<=40;j++){const an=j/40*6.283,r=58+10*Math.sin(an*5+t*6);j?ctx.lineTo(x+Math.cos(an)*r,Math.sin(an)*r*0.8):ctx.moveTo(x+r,0)}ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+    const lk=clamp((t-M[4]+0.2)/0.6);halo(150,0,170,a*v*(0.25+0.45*Math.max(lk,dis)));glowDot(150,0,8,a*v*clamp((t-ph[1])/0.5));
+    if(dis>0){for(let i=0;i<24;i++){const an=i/24*6.28;ctx.globalAlpha=a*v*(1-dis)*0.9;ctx.fillStyle=C.gold2;ctx.beginPath();ctx.arc(x+Math.cos(an)*dis*120,Math.sin(an)*dis*80-dis*30,2,0,7);ctx.fill()}ctx.globalAlpha=1;
+      for(let i=0;i<2;i++){const l=t-M[5]-0.2-i*0.5;if(l<0||l>2)continue;ctx.save();ctx.globalAlpha=a*v*0.45*(1-l/2);ctx.strokeStyle=C.gold2;ctx.lineWidth=2;ctx.beginPath();ctx.arc(150,0,40+l*90,0,7);ctx.stroke();ctx.restore()}}}
+  // ٣) يقيم به الملة العوجاء: خط معوجّ يستقيم
+  v=vis(2);if(v>0){const st=ease(clamp((t-M[8]+0.2)/1.4));ctx.save();ctx.globalAlpha=a*v;ctx.strokeStyle=mix('#C98A6A',C.gold2,st);ctx.lineWidth=3.2;ctx.shadowColor=`rgba(${PEACH},${0.6*st})`;ctx.shadowBlur=16*st;ctx.beginPath();
+    for(let i=0;i<=60;i++){const x=-360+i*12,y=(1-st)*(48*Math.sin(i*0.33)+26*Math.sin(i*0.9+1));i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();ctx.restore();
+    if(st>0.95)glowDot(lerp(-360,360,((t-M[8])*0.35)%1),0,5,a*v)}
+  // ٤) يفتح بها أعينًا عميًا وآذانًا صمًّا وقلوبًا غلفًا: ثلاثة أصداف مغلقة تنفتح عن نور
+  v=vis(3);if(v>0){[300,0,-300].forEach((x,i)=>{const op=eout(clamp((t-M[9+i])/0.9));const al=a*v*clamp((t-ph[3]-i*0.15)/0.4);if(al<=0)return;
+      if(op>0)halo(x,0,110,al*0.55*op);ctx.save();ctx.translate(x,0);ctx.globalAlpha=al;ctx.strokeStyle=C.gold;ctx.lineWidth=2.6;ctx.fillStyle='rgba(9,14,30,.85)';
+      for(const sg of [-1,1]){ctx.save();ctx.translate(0,sg*op*34);ctx.beginPath();ctx.arc(0,0,52,sg<0?Math.PI:0,sg<0?Math.PI*2:Math.PI);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
+      if(op>0){ctx.globalAlpha=al*op;ctx.fillStyle='#FFE9CC';ctx.shadowColor='rgba(255,226,188,.9)';ctx.shadowBlur=22;ctx.beginPath();ctx.arc(0,0,14*op,0,7);ctx.fill()}ctx.restore()})}
+};
