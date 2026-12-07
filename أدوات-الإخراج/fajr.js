@@ -721,7 +721,7 @@ CUES.bayahA=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt;
   // ٢) النواهي: كلُّ نهيٍ يظهر كبيرًا في الوسط مع اسمه، ثم ينتقل إلى مكانه على حبل العهد ويُعقد
   const rope=eout(clamp((t-M[3]+0.3)/0.8));if(rope>0){ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=C.gold;ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(460*rope,250);ctx.lineTo(-460*rope,250);ctx.stroke();ctx.restore()}
   for(let i=0;i<6;i++){const m=M[3+i],nx=i<5?M[4+i]:1e9;const kin=settle(clamp((t-m+0.2)/0.6));if(kin<=0)continue;const go=ease(clamp((t-nx+0.3)/0.7));
-    const x=lerp(0,SX7(i),go),y=lerp(10,250,go),s=lerp(1.55,0.62,go)*clamp(kin,0,1.2);icon7(K7[i],x,y,s,a,t,1);
+    const x=lerp(0,SX7(i),go),y=lerp(10,250,go),s=lerp(1.55,0.62,go)*clamp(kin,0,1.2);icon7b(K7[i],x,y,s,a,t,1);
     lbl(L7[i],x,y+120,a*clamp((t-m)/0.4)*(1-clamp(go*2)),48);
     if(go>0.95)knot(x,250-48,1,a*0.0)}
 };
@@ -730,7 +730,7 @@ CUES.bayahB=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt;const RY
   if(sweep>0){const gx=lerp(460,-460,sweep);const g=ctx.createLinearGradient(gx+120,0,gx-120,0);g.addColorStop(0,'rgba(255,236,206,0)');g.addColorStop(.5,'rgba(255,236,206,.9)');g.addColorStop(1,'rgba(255,236,206,0)');ctx.strokeStyle=g;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(460,RY);ctx.lineTo(-460,RY);ctx.stroke()}ctx.restore();
   // حالة الوسامين: الثاني (يصيب ثم يُعاقَب) والخامس (يصيب ثم يُستر)
   const dark1=clamp((t-M[2])/0.5)*(1-ease(clamp((t-M[4])/1.0))),dark2=clamp((t-M[5])/0.5)*(1-ease(clamp((t-M[8])/1.2)));
-  for(let i=0;i<6;i++){const x=SX7(i);const lit=sweep>((5-i)/6)?1:0.3;icon7(K7[i],x,RY,0.62,a,t,lit);
+  for(let i=0;i<6;i++){const x=SX7(i);const lit=sweep>((5-i)/6)?1:0.3;icon7b(K7[i],x,RY,0.62,a,t,lit);
     const d=i===1?dark1:i===4?dark2:0;if(d>0){ctx.save();ctx.globalAlpha=a*d;ctx.fillStyle='rgba(40,18,22,.9)';ctx.strokeStyle='#B5654F';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,RY,40,0,7);ctx.fill();ctx.stroke();ctx.restore()}}
   // فمن وفى فأجره على الله: نجمة كبيرة تصعد
   const rw=eout(clamp((t-M[1])/1.0))*(1-clamp((t-M[2]+0.3)/0.6));if(rw>0){const y=lerp(RY,-140,rw);halo(0,y,170,a*0.55*rw);ctx.save();ctx.translate(0,y);ctx.rotate(t*0.4);ctx.globalAlpha=a*rw;star8(62,38);ctx.strokeStyle=C.gold2;ctx.lineWidth=3;ctx.stroke();ctx.globalAlpha=a*rw*0.35;ctx.fillStyle=C.gold2;ctx.fill();ctx.restore();lbl('فأجره على الله',0,y+100,a*rw,44)}
@@ -750,3 +750,24 @@ CUES.bayahB=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt;const RY
   // فبايعناه على ذلك: حلقة النور كبيرة، والخيوط تضيء، والحبل كله ذهبي
   const kb=clamp((t-M[10]+0.2)/0.8);if(kb>0){halo(0,-170,260,a*0.4*kb);circleOfLights(0,-170,1.1,t,kb,clamp((t-M[10])/0.8),a*kb,1)}
 };
+
+/* أيقونات النهي الصريحة: الشيء المنهيّ عنه نفسه، وعليه علامة المنع */
+function banSlash(al){ctx.save();ctx.globalAlpha=al;ctx.strokeStyle='#E07B5F';ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.arc(0,0,58,0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(-41,-41);ctx.lineTo(41,41);ctx.stroke();ctx.restore()}
+function icon7b(kind,x,y,s,al,t,lit=1,ban=1){if(al<=0)return;
+  if(kind==='tawhid'||kind==='path'){icon7(kind,x,y,s,al,t,lit);return}
+  ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.globalAlpha=al;ctx.strokeStyle=C.gold2;ctx.lineWidth=3;ctx.lineCap='round';ctx.lineJoin='round';
+  if(kind==='lock'){ // السرقة: كيس مال تتساقط منه قطع
+    ctx.beginPath();ctx.moveTo(-14,-30);ctx.quadraticCurveTo(0,-22,14,-30);ctx.lineTo(8,-20);ctx.bezierCurveTo(40,-8,36,34,0,34);ctx.bezierCurveTo(-36,34,-40,-8,-8,-20);ctx.closePath();ctx.stroke();
+    ctx.font=font(26,700);ctx.fillStyle=C.gold2;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('$',0,10);
+    for(const [cx,cy] of [[30,30],[40,20]]){ctx.beginPath();ctx.ellipse(cx,cy,9,4,0,0,7);ctx.stroke()}}
+  if(kind==='gate'){ // الزنا: الكلمة نفسها
+    ctx.font=font(34,700);ctx.fillStyle=C.gold2;ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';ctx.fillText('الزنا',0,4)}
+  if(kind==='shield'){ // القتل: خنجر
+    ctx.save();ctx.rotate(Math.PI/4);ctx.beginPath();ctx.moveTo(0,-44);ctx.lineTo(8,-8);ctx.lineTo(-8,-8);ctx.closePath();ctx.stroke();ctx.beginPath();ctx.moveTo(-18,-8);ctx.lineTo(18,-8);ctx.stroke();ctx.beginPath();ctx.roundRect(-4,-8,8,30,3);ctx.stroke();ctx.beginPath();ctx.arc(0,26,5,0,7);ctx.stroke();ctx.restore()}
+  if(kind==='truth'){ // البهتان: فقاعة كلام فيها كلام معوجّ
+    ctx.beginPath();ctx.roundRect(-38,-30,76,46,12);ctx.stroke();ctx.beginPath();ctx.moveTo(-14,16);ctx.lineTo(-22,32);ctx.lineTo(0,16);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-26,-8);for(let i=0;i<=8;i++)ctx.lineTo(-26+i*6.5,-8+(i%2?-7:7));ctx.stroke()}
+  ctx.restore();
+  ctx.save();ctx.translate(x,y);ctx.scale(s,s);if(ban)banSlash(al*ban);else{ctx.globalAlpha=al*0.55;ctx.strokeStyle=C.gold;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,58,0,7);ctx.stroke()}ctx.restore()}
+CUES.iconsPreview=(lt,D,c,a)=>{const K=['tawhid','lock','gate','shield','truth','path'],L=['لا تشركوا','لا تسرقوا','لا تزنوا','لا تقتلوا','لا بهتان','لا تعصوا'];
+  K.forEach((k,i)=>{const x=i%2?330:-330+660*0,col=i%3,row=Math.floor(i/3);const X=[870,540,210][col],Y=620+row*420;icon7b(k,X,Y,1.5,1,0.5,1);lbl(L[i],X,Y+130,1,44)})};
