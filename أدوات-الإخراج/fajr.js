@@ -661,3 +661,43 @@ CUES.tawrat2V=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt;
         ctx.beginPath();ctx.roundRect(-r,-r,2*r,2*r,r*0.45);ctx.fill();ctx.stroke();ctx.restore()}ctx.restore()}}
     const fin=clamp((t-M[15]-0.8)/0.6);if(fin>0){ctx.save();ctx.globalAlpha=a*v*fin*0.6;ctx.strokeStyle=C.gold2;ctx.lineWidth=1.4;ctx.setLineDash([4,8]);ctx.beginPath();ctx.moveTo(240,0);ctx.lineTo(80,0);ctx.moveTo(-80,0);ctx.lineTo(-240,0);ctx.stroke();ctx.restore()}}
 };
+
+/* ===== المقطع ٠٧: حديث البيعة (عبادة بن الصامت) — الأشخاص نقاط نور ===== */
+function knot(x,y,k,al){if(k<=0)return;ctx.save();ctx.translate(x,y);ctx.globalAlpha=al;ctx.strokeStyle=C.gold2;ctx.lineWidth=2.6;const r=lerp(26,11,eout(k));
+  ctx.beginPath();ctx.ellipse(0,0,r,r*0.8,0,0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(-r*0.9,r*0.5);ctx.lineTo(r*0.9,-r*0.5);ctx.stroke();
+  if(k<1){ctx.globalAlpha=al*(1-k);for(let i=0;i<8;i++){const an=i*Math.PI/4;ctx.beginPath();ctx.moveTo(Math.cos(an)*14,Math.sin(an)*14);ctx.lineTo(Math.cos(an)*(14+24*k),Math.sin(an)*(14+24*k));ctx.stroke()}}ctx.restore()}
+const RING12=Array.from({length:12},(_,i)=>{const an=-Math.PI/2+i*Math.PI*2/12;return[Math.cos(an)*250,Math.sin(an)*120]});
+function circleOfLights(cx,cy,s,t,ks,kt,al,glow=0){ctx.save();ctx.translate(cx,cy);ctx.scale(s,s);
+  RING12.forEach(([x,y],i)=>{const k=clamp(ks*12-i*0.8);if(k<=0)return;
+    if(kt>0){const f=clamp(kt*1.4-i*0.03);ctx.save();ctx.globalAlpha=al*f*(0.5+0.5*glow);ctx.strokeStyle=C.gold2;ctx.lineWidth=1.4/s;ctx.setLineDash([3,6]);ctx.lineDashOffset=-t*20;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(lerp(x,0,f),lerp(y,0,f));ctx.stroke();ctx.restore()}
+    glowDot(x,y,5/s*1.1,al*clamp(k))});
+  glowDot(0,0,8/s,al*clamp(ks*3));if(glow>0)halo(0,0,180,al*0.4*glow);ctx.restore()}
+CUES.bayah1=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt;
+  const ks=clamp((t-M[1]+0.3)/1.2),kt=clamp((t-M[2])/1.0),mv=ease(clamp((t-M[3]+0.6)/0.8));
+  circleOfLights(0,lerp(0,-120,mv),lerp(1,0.55,mv),t,ks,kt,a,kt);
+  // حبل العهد تُعقد عليه العقد الست كلما ذُكر نهيٌ
+  const cw=eout(clamp((t-M[3]+0.4)/0.7));if(cw>0){ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=C.gold;ctx.lineWidth=2.6;ctx.beginPath();
+    for(let i=0;i<=80;i++){const x=lerp(420,-420,i/80*cw),y=90+6*Math.sin(i*0.4+t*2)*(1-cw*0.5);i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();ctx.restore();
+    for(let i=0;i<6;i++){const x=lerp(330,-330,i/5);knot(x,90,clamp((t-M[3+i])/0.6),a)}}
+};
+CUES.bayah2=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt;const Y=40;
+  // الحبل بعقده باقٍ من الصفحة الأولى
+  const full=clamp((t-M[0])/0.8);ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=mix(C.gold,C.gold2,full);ctx.lineWidth=2.6+full;ctx.shadowColor=`rgba(${PEACH},${0.6*full})`;ctx.shadowBlur=14*full;
+  ctx.beginPath();ctx.moveTo(420,Y);ctx.lineTo(-420,Y);ctx.stroke();ctx.restore();for(let i=0;i<6;i++)knot(lerp(330,-330,i/5),Y,1,a);
+  // فمن وفى: فأجره على الله — نجمة تصعد فوق الحبل
+  const rw=eout(clamp((t-M[1])/1.0))*(1-clamp((t-M[10]+0.4)/0.5));if(rw>0){const y=lerp(Y,-110,rw);halo(0,y,110,a*0.5*rw);ctx.save();ctx.translate(0,y);ctx.rotate(t*0.4);ctx.globalAlpha=a*rw;star8(30,18);ctx.strokeStyle=C.gold2;ctx.lineWidth=2.4;ctx.stroke();ctx.globalAlpha=a*rw*0.4;ctx.fillStyle=C.gold2;ctx.fill();ctx.restore()}
+  // من أصاب فعوقب: بقعة على الحبل، تُصيبها نبضة، ثم تذهب (كفّارة)
+  const m1=clamp((t-M[2])/0.5),hit=t-M[3],gone=ease(clamp((t-M[4])/1.0));
+  if(m1>0&&gone<1){const x=132;ctx.save();ctx.globalAlpha=a*m1*(1-gone);ctx.fillStyle='rgba(40,18,22,.92)';ctx.strokeStyle='#B5654F';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,Y,22*(1-gone*0.5),0,7);ctx.fill();ctx.stroke();ctx.restore();
+    if(hit>0&&hit<1.2)ringAt(x,Y,26+hit*60,a*(1-hit/1.2)*0.8,2.2,'#E9A27F')}
+  if(gone>0)for(let i=0;i<14;i++){const an=i/14*6.28;ctx.globalAlpha=a*(1-gone)*0.9;ctx.fillStyle=C.gold2;ctx.beginPath();ctx.arc(132+Math.cos(an)*gone*50,Y+Math.sin(an)*gone*36,1.8,0,7);ctx.fill()}ctx.globalAlpha=1;
+  // من أصاب ثم ستره الله: بقعة يسدل عليها سترٌ من نور، وعند «عفا عنه» تذوب تحته
+  const m2=clamp((t-M[5])/0.5),veil=eout(clamp((t-M[6])/1.0)),toG=clamp((t-M[7])/0.8),af=ease(clamp((t-M[8])/1.2));const x2=-132;
+  if(m2>0){ctx.save();ctx.globalAlpha=a*m2*(1-af);ctx.fillStyle='rgba(40,18,22,.92)';ctx.strokeStyle='#B5654F';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x2,Y,22,0,7);ctx.fill();ctx.stroke();ctx.restore()}
+  if(veil>0){const h=lerp(0,120,veil);ctx.save();const g=ctx.createLinearGradient(0,Y-110,0,Y+40);g.addColorStop(0,`rgba(255,226,188,${0.05*a})`);g.addColorStop(1,`rgba(255,226,188,${(0.35+0.3*toG+0.2*af)*a})`);
+    ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x2-80,Y-110);ctx.lineTo(x2+80,Y-110);ctx.lineTo(x2+80,Y-110+h);ctx.quadraticCurveTo(x2,Y-80+h+30,x2-80,Y-110+h);ctx.closePath();ctx.fill();
+    ctx.strokeStyle=C.gold2;ctx.globalAlpha=a*veil*0.8;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x2-80,Y-110+h);ctx.quadraticCurveTo(x2,Y-80+h+30,x2+80,Y-110+h);ctx.stroke();ctx.restore()}
+  if(af>0){pulses(x2,Y,M[8],t,30,80,a);for(let i=0;i<14;i++){const f=clamp(af-rnd(i)*0.3);ctx.globalAlpha=a*Math.sin(f*Math.PI)*0.9;ctx.fillStyle=C.gold2;ctx.beginPath();ctx.arc(x2+(rnd(i+3)-0.5)*60,Y-f*90,2,0,7);ctx.fill()}ctx.globalAlpha=1}
+  // فبايعناه على ذلك: تعود الحلقة، وتتصل الخيوط
+  const kb=clamp((t-M[10]+0.2)/0.8);if(kb>0)circleOfLights(0,-150,0.5,t,kb,clamp((t-M[10])/0.8),a*kb,1);
+};
