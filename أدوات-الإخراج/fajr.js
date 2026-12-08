@@ -771,3 +771,26 @@ function icon7b(kind,x,y,s,al,t,lit=1,ban=1){if(al<=0)return;
   ctx.save();ctx.translate(x,y);ctx.scale(s,s);if(ban)banSlash(al*ban);else{ctx.globalAlpha=al*0.55;ctx.strokeStyle=C.gold;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,58,0,7);ctx.stroke()}ctx.restore()}
 CUES.iconsPreview=(lt,D,c,a)=>{const K=['tawhid','lock','gate','shield','truth','path'],L=['لا تشركوا','لا تسرقوا','لا تزنوا','لا تقتلوا','لا بهتان','لا تعصوا'];
   K.forEach((k,i)=>{const x=i%2?330:-330+660*0,col=i%3,row=Math.floor(i/3);const X=[870,540,210][col],Y=620+row*420;icon7b(k,X,Y,1.5,1,0.5,1);lbl(L[i],X,Y+130,1,44)})};
+
+/* ===== المقطع ٠٨: «اللهم إنك عفوّ تحب العفو فاعف عني» ===== */
+function crescent(x,y,r,al,glow){ctx.save();ctx.globalAlpha=al;if(glow>0)halo(x,y,r*3.2,al*0.5*glow);ctx.fillStyle=mix(C.gold,'#FFE9CC',glow);ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.clip();
+  ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.moveTo(x+r*0.45+r*0.9,y-r*0.2);ctx.arc(x+r*0.45,y-r*0.2,r*0.9,0,7);ctx.fill('evenodd');ctx.restore()}
+CUES.qadr=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt;const N=10,X=i=>lerp(400,-400,i/(N-1)),pick=7,Y=-40;
+  // ١) الليالي العشر أهلّةً، تظهر واحدةً بعد واحدة
+  const p1=1-clamp((t-(M[4]-0.3))/0.6);
+  for(let i=0;i<N;i++){const k=clamp((t-M[0]-i*0.08)/0.5);if(k<=0)continue;const isQ=i===pick;
+    const found=isQ?eout(clamp((t-M[2])/0.8)):0;const y=Y-(isQ?found*60:0);crescent(X(i),y,isQ?lerp(16,30,found):16,a*k*(isQ?lerp(1,0.6,1-p1):lerp(1,0.35,found)*lerp(0.4,1,p1)),found)}
+  // ٢) «أي ليلة»: ضوء يبحث بين الليالي ثم يقف على واحدة
+  const sk=clamp((t-M[1])/((M[2]-M[1])||1));if(sk>0&&sk<1){const pos=lerp(0,pick,ease(sk))+Math.sin(sk*9)*0.6*(1-sk);halo(X(Math.max(0,Math.min(N-1,pos))),Y,70,a*0.6)}
+  if(t>M[2])lbl('ليلة القدر',X(pick),Y-150,a*clamp((t-M[2])/0.5)*p1,46);
+  // ٣) «ما أقول فيها؟»: دوائر سؤالٍ هادئة حول الليلة
+  if(t>M[3]&&p1>0)pulses(X(pick),Y-60,M[3],t,40,80,a*p1);
+  // ٤) «قولي: اللهم…»: دعاءٌ يصعد خطوطًا من نور، وعند «عفوّ» و«العفو» يتّسع النور، وعند «فاعفُ عني» تذوب الذرّات الداكنة نورًا
+  const q=clamp((t-M[4]+0.2)/0.6);if(q>0){const cx=X(pick)*(1-ease(clamp((t-M[4])/1.0))),cy=Y+120;
+    for(let i=0;i<6;i++){const f=((t-M[4])*0.5+i/6)%1;ctx.save();ctx.globalAlpha=a*q*Math.sin(f*Math.PI)*0.8;ctx.strokeStyle=C.gold2;ctx.lineWidth=2;ctx.beginPath();const xx=cx+(i-2.5)*26;ctx.moveTo(xx,cy-f*260);ctx.lineTo(xx,cy-f*260-40);ctx.stroke();ctx.restore()}
+    const g1=eout(clamp((t-M[5])/0.8)),g2=eout(clamp((t-M[6])/0.8));halo(cx,cy-200,160+90*g1+90*g2,a*q*(0.25+0.25*g1+0.2*g2));
+    if(g1>0)lbl('عفوّ',cx,cy-210,a*g1*(1-g2*0.0),56);if(g2>0)pulses(cx,cy-200,M[6],t,80,140,a);
+    const fa=ease(clamp((t-M[7])/1.2)),sp=clamp((t-M[6]+0.3)/0.5);if(sp>0)for(let i=0;i<26;i++){const an=rnd(i)*6.28,r=150+rnd(i+5)*90;const x=cx+Math.cos(an)*r*(1-fa*0.6),y=cy-60+Math.sin(an)*r*0.45-fa*120;
+      ctx.save();ctx.globalAlpha=a*q*sp*(t>M[7]?Math.sin(clamp(fa)*Math.PI*0.5+Math.PI*0.5)*0.9:0.7);ctx.fillStyle=mix('#3A1E22',C.gold2,fa);ctx.beginPath();ctx.arc(x,y,4-fa*1.5,0,7);ctx.fill();ctx.restore()}
+    if(fa>0)lbl('فاعفُ عنّي',cx,cy+40,a*fa,44)}
+};
