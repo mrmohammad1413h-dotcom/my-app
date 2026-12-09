@@ -794,3 +794,37 @@ CUES.qadr=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt;const N=10
       ctx.save();ctx.globalAlpha=a*q*sp*(t>M[7]?Math.sin(clamp(fa)*Math.PI*0.5+Math.PI*0.5)*0.9:0.7);ctx.fillStyle=mix('#3A1E22',C.gold2,fa);ctx.beginPath();ctx.arc(x,y,4-fa*1.5,0,7);ctx.fill();ctx.restore()}
     if(fa>0)lbl('فاعفُ عنّي',cx,cy+40,a*fa,44)}
 };
+
+/* ===== المقطع ٠٩: «كل أمتي معافى إلا المجاهرين» ===== */
+const UMMA=Array.from({length:42},(_,i)=>{const col=i%7,row=Math.floor(i/7);return[(col-3)*92+(row%2?46:0)-23,(row-2.5)*52]});
+const MUJ=[5,18,33];
+function veilOver(x,y,w,h,k,al,tear=0){if(k<=0)return;ctx.save();const H=h*k;const g=ctx.createLinearGradient(0,y-h,0,y-h+H);g.addColorStop(0,`rgba(255,226,188,${0.08*al})`);g.addColorStop(1,`rgba(255,226,188,${0.5*al})`);ctx.fillStyle=g;
+  ctx.beginPath();ctx.moveTo(x-w/2,y-h);ctx.lineTo(x+w/2,y-h);ctx.lineTo(x+w/2,y-h+H*(1-tear*0.8));ctx.quadraticCurveTo(x+w/4,y-h+H+20,x,y-h+H*(1-tear));ctx.quadraticCurveTo(x-w/4,y-h+H+20,x-w/2,y-h+H*(1-tear*0.6));ctx.closePath();ctx.fill();
+  ctx.strokeStyle=C.gold2;ctx.globalAlpha=al*0.8;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(x+w/2,y-h+H*(1-tear*0.8));ctx.quadraticCurveTo(x+w/4,y-h+H+20,x,y-h+H*(1-tear));ctx.quadraticCurveTo(x-w/4,y-h+H+20,x-w/2,y-h+H*(1-tear*0.6));ctx.stroke();ctx.restore()}
+CUES.mujahir=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt;
+  // ١) كل أمتي معافى: جمعٌ من نقاط النور داخل هالة عافية — إلا المجاهرين: نقاطٌ تخرج منها وتخفت
+  const pA=1-clamp((t-(M[4]-1.0))/0.6);if(pA>0){const g=eout(clamp((t-M[1])/0.8));halo(0,0,380,a*pA*0.35*g);
+    if(g>0){ctx.save();ctx.globalAlpha=a*pA*g*0.8;ctx.strokeStyle=C.gold2;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,360*g,190*g,0,0,7);ctx.stroke();ctx.restore()}
+    UMMA.forEach(([x,y],i)=>{const k=clamp((t-M[0]-i*0.012)/0.4);if(k<=0)return;const isM=MUJ.includes(i);const out=isM?ease(clamp((t-M[3]-MUJ.indexOf(i)*0.15)/0.9)):0;
+      const ox=x+(x>=0?1:-1)*out*(420-Math.abs(x)),oy=y+out*(y>=0?1:-1)*60;
+      if(out>0){ctx.save();ctx.globalAlpha=a*pA*0.7;ctx.strokeStyle='#E9A27F';ctx.lineWidth=1.6;ctx.setLineDash([4,6]);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(ox,oy);ctx.stroke();ctx.setLineDash([]);
+        ctx.globalAlpha=a*pA;ctx.fillStyle=mix('#FFE9CC','#C98A6A',out);ctx.beginPath();ctx.arc(ox,oy,7,0,7);ctx.fill();ctx.strokeStyle='#E9A27F';ctx.lineWidth=2;ctx.beginPath();ctx.arc(ox,oy,14,0,7);ctx.stroke();ctx.restore()}else glowDot(ox,oy,4.5,a*pA*k)});
+    lbl('معافى',0,-235,a*pA*clamp((t-M[1])/0.5),48);if(t>M[3])lbl('إلا المجاهرين',0,250,a*pA*clamp((t-M[3])/0.5),44,'#E9A27F')}
+  // ٢) يعمل العبد بالليل عملًا — ثم يصبح قد ستره ربه
+  const pB=clamp((t-M[4]+0.8)/0.6);if(pB>0){const X0=-80,Y0=60;const night=1-ease(clamp((t-M[6])/1.2));
+    crescent(300,-170,26,a*pB*night,0.6*night);for(let i=0;i<14;i++){ctx.globalAlpha=a*pB*night*(0.4+0.4*Math.sin(t*2+i));ctx.fillStyle='#fff';ctx.beginPath();ctx.arc((rnd(i)-0.5)*820,-200+rnd(i+9)*140,1.6,0,7);ctx.fill()}ctx.globalAlpha=1;
+    const dawn=1-night;if(dawn>0){const hg=ctx.createRadialGradient(0,260,0,0,260,420);hg.addColorStop(0,`rgba(255,214,170,${0.5*a*pB*dawn})`);hg.addColorStop(1,'rgba(255,214,170,0)');ctx.fillStyle=hg;ctx.beginPath();ctx.arc(0,260,420,0,7);ctx.fill();lbl('أصبح',300,-170,a*pB*dawn*(1-clamp((t-M[8])/0.5)),36)}
+    glowDot(X0,Y0,8,a*pB);
+    const mk1=clamp((t-M[5])/0.5);const ex=ease(clamp((t-M[14])/1.0));
+    if(mk1>0){ctx.save();ctx.globalAlpha=a*pB*mk1;ctx.fillStyle='rgba(40,18,22,.92)';ctx.strokeStyle='#B5654F';ctx.lineWidth=2;ctx.beginPath();for(let j=0;j<=30;j++){const an=j/30*6.283,r=30+6*Math.sin(an*4+t*3);j?ctx.lineTo(X0+70+Math.cos(an)*r,Y0+Math.sin(an)*r*0.8):ctx.moveTo(X0+70+r,Y0)}ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
+    // الستر: ينسدل عند «ستره ربه»، ويشتدّ عند «بات يستره»، وينكشف عند «يكشف ستر الله عنه»
+    const vk=eout(clamp((t-M[7])/1.0)),strong=clamp((t-M[11])/0.6)*(1-clamp((t-M[13])/0.5));const tear=ease(clamp((t-M[9])/1.2))*0.25+ex*0.75;
+    veilOver(X0+40,Y0+50,240,200,vk*(1-ex*0.9),a*pB*(0.8+0.4*strong)*(1-ex),tear);if(strong>0)lbl('يستره ربّه',X0+40,Y0-185,a*strong,38);
+    if(vk>0&&t<M[8])lbl('ستره ربّه',X0+40,Y0-185,a*vk,38);
+    // فيقول يا فلان قد عملت البارحة كذا وكذا: فقاعة كلام تخرج منه إلى نقطة أخرى
+    const sp=clamp((t-M[8])/0.5)*(1-clamp((t-M[11]+0.3)/0.5));if(sp>0){glowDot(330,Y0+20,7,a*sp);ctx.save();ctx.globalAlpha=a*sp;ctx.strokeStyle='#E9A27F';ctx.lineWidth=2.4;
+      ctx.beginPath();ctx.roundRect(60,-80,220,80,18);ctx.stroke();ctx.beginPath();ctx.moveTo(90,0);ctx.lineTo(70,30);ctx.lineTo(120,0);ctx.stroke();
+      const n=Math.floor(clamp((t-M[8])/2.5)*9);ctx.beginPath();ctx.moveTo(85,-40);for(let i=0;i<=n;i++)ctx.lineTo(85+i*19,-40+(i%2?-12:12));ctx.stroke();ctx.restore();
+      if(t>M[9])lbl('البارحة…',170,-120,a*sp*clamp((t-M[9])/0.4),34,'#E9A27F')}
+    if(ex>0){lbl('يكشف ستر الله عنه',0,-200,a*clamp((t-M[14])/0.5),42,'#E9A27F');for(let i=0;i<16;i++){const f=clamp(ex-rnd(i)*0.3);ctx.globalAlpha=a*(1-f)*0.8;ctx.fillStyle=C.gold2;ctx.beginPath();ctx.arc(X0+40+(rnd(i+2)-0.5)*240,Y0-150+f*-120,2,0,7);ctx.fill()}ctx.globalAlpha=1}}
+};
