@@ -855,3 +855,38 @@ CUES.sabr=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt;const HY=-
   const rz=clamp((t-M[7])/0.5);if(rz>0){for(let i=0;i<60;i++){const f=((t-M[7])*0.55+rnd(i))%1;if(t-M[7]<rnd(i)*0.8)continue;ctx.globalAlpha=a*rz*Math.sin(f*Math.PI)*0.85;ctx.fillStyle=C.gold2;ctx.fillRect((rnd(i+3)-0.5)*880-1,lerp(HY+40,CY-20,f),2,12)}ctx.globalAlpha=1;
     crowd.forEach(([x,y])=>halo(x,y,34,a*rz*0.5));lbl('ويرزقهم',330,CY-150,a*rz,40)}
 };
+
+/* ===== المقطع ١٠ — نسخة أكثر جذبًا: الأذى يتحطّم كالزجاج على أفق الصبر، ويتجمّد ثم يصير ذهبًا، ثم يعود عافيةً ورزقًا ===== */
+function shardPoly(x,y,r,rot,al,col){ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.globalAlpha=al;ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(0,-r);ctx.lineTo(r*0.7,r*0.4);ctx.lineTo(-r*0.5,r*0.6);ctx.closePath();ctx.fill();ctx.restore()}
+CUES.sabr2=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt;const HY=-190,CY=200,BAR=HY+46;
+  // كاميرا: دفعٌ بطيء للأمام، وتقريبٌ عند التكرار
+  const rep=ease(clamp((t-M[3])/0.9));const zoom=1+0.05*clamp(t/D)+0.06*rep*(1-clamp((t-M[6])/1.2));ctx.save();ctx.scale(zoom,zoom);
+  const crowd=Array.from({length:13},(_,i)=>[lerp(-420,420,i/12),CY+(i%2?10:-6)]);
+  // الأفق: قوس صبرٍ مضيء
+  const hk=eout(clamp((t-M[0])/0.9));const shake=(()=>{let s=0;return s})();
+  ctx.save();ctx.globalAlpha=a*hk;ctx.strokeStyle=C.gold2;ctx.lineWidth=3+2*rep;ctx.shadowColor=`rgba(255,226,188,.9)`;ctx.shadowBlur=18+16*rep;ctx.beginPath();ctx.ellipse(0,BAR+260,520*hk,300,0,Math.PI*1.18,Math.PI*1.82);ctx.stroke();ctx.restore();
+  halo(0,HY,260+140*rep,a*hk*(0.22+0.25*rep));
+  // «أصبر» تكبر ويمرّ عليها لمعان عند التكرار
+  const ws=1+0.25*rep;ctx.save();ctx.translate(0,HY-70);ctx.scale(ws,ws);lbl('أصبر',0,0,a*clamp((t-M[0]-0.3)/0.5),52);
+  if(rep>0&&rep<1){const sx=lerp(-90,90,rep);const g=ctx.createLinearGradient(sx-30,0,sx+30,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,`rgba(255,250,235,${0.8*a})`);g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.globalCompositeOperation='lighter';ctx.fillRect(-90,-40,180,80)}ctx.restore();
+  // الفقاعات: تصعد وتصطدم بالقوس فتتحطّم
+  const shots=[];const src=[1,4,6,8,11];src.forEach((ci,j)=>{for(let w=0;w<2;w++)shots.push({ci,st:M[1]+j*0.3+w*2.2,col:'#C98A6A'})});
+  for(let i=0;i<13;i+=2)shots.push({ci:i,st:M[4]+i*0.04,col:'#E07B5F',big:1});
+  const FLY=1.3;let gold=0;
+  const hitY=x=>BAR+260-300*Math.sqrt(Math.max(0,1-(x/520)**2))+34;
+  shots.forEach((s,k)=>{const [x0,y0]=crowd[s.ci];const f=(t-s.st)/FLY;if(f<0)return;const HYx=hitY(x0);
+    if(f<1){jagBubble(x0,lerp(y0-50,HYx,ease(f)),s.big?1.5:1.35,a,t,s.col);return}
+    const th=s.st+FLY,l=t-th;ringAt(x0,HYx,10+l*140,a*clamp(1-l/0.5)*0.8,2.4,'#FFE9CC');
+    for(let q=0;q<9;q++){const an=-Math.PI/2+(rnd(k*9+q)-0.5)*2.6,sp=120+rnd(k*9+q+3)*140;const slow=1-Math.exp(-l*3.2);const dx=Math.cos(an)*sp*slow/3.2,dy=Math.sin(an)*sp*slow/3.2;
+      const freeze=clamp((l-0.6)/0.5),toG=clamp((l-0.9)/0.6);const back=ease(clamp((t-M[6])/1.4));
+      let x=x0+dx,y=HYx+dy-toG*20;if(back>0){x=lerp(x,x0,back);y=lerp(y,y0-30,back)}
+      shardPoly(x,y,lerp(15,4,toG),k+q+l*(1-freeze)*6,a*(1-clamp((t-M[7]-1.2)/0.8)),mix('#9B5B4E','#F7CFA6',toG))}});
+  // قبل التأثير: الناس
+  crowd.forEach(([x,y],i)=>glowDot(x,y,5+2*clamp((t-M[7])/0.8),a*clamp((t-M[0]-i*0.04)/0.4)));
+  if(t>M[5])lbl('يدّعون له الولد',0,CY+80,a*clamp((t-M[5])/0.4)*(1-clamp((t-M[6])/0.6)),42,'#E9A27F');
+  // ثم يعافيهم: الذرّات الذهبية تنزل إليهم فتصير قبّة عافية
+  const af=eout(clamp((t-M[6]-0.6)/0.9));if(af>0){ctx.save();ctx.globalAlpha=a*af;ctx.strokeStyle=C.gold2;ctx.lineWidth=2.8;ctx.shadowColor=`rgba(${PEACH},.7)`;ctx.shadowBlur=16;ctx.beginPath();ctx.ellipse(0,CY+20,470,lerp(20,170,af),0,Math.PI,0);ctx.stroke();ctx.restore();halo(0,CY,320,a*0.3*af);lbl('يعافيهم',-320,CY-160,a*af,44)}
+  // ويرزقهم: نورٌ ينزل كالمطر الخفيف ويكبر نور كل نقطة
+  const rz=clamp((t-M[7])/0.5);if(rz>0){for(let i=0;i<70;i++){const f=((t-M[7])*0.6+rnd(i))%1;if(t-M[7]<rnd(i)*0.7)continue;ctx.globalAlpha=a*rz*Math.sin(f*Math.PI)*0.9;ctx.fillStyle=C.gold2;ctx.fillRect((rnd(i+3)-0.5)*900-1,lerp(HY+60,CY-16,f),2,13)}ctx.globalAlpha=1;
+    crowd.forEach(([x,y],i)=>halo(x,y,38+8*Math.sin(t*3+i),a*rz*0.55));lbl('ويرزقهم',320,CY-160,a*rz,44)}
+  ctx.restore()};
