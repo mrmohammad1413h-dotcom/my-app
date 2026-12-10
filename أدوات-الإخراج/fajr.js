@@ -828,3 +828,30 @@ CUES.mujahir=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt;
       if(t>M[9])lbl('البارحة…',170,-120,a*sp*clamp((t-M[9])/0.4),34,'#E9A27F')}
     if(ex>0){lbl('يكشف ستر الله عنه',0,-200,a*clamp((t-M[14])/0.5),42,'#E9A27F');for(let i=0;i<16;i++){const f=clamp(ex-rnd(i)*0.3);ctx.globalAlpha=a*(1-f)*0.8;ctx.fillStyle=C.gold2;ctx.beginPath();ctx.arc(X0+40+(rnd(i+2)-0.5)*240,Y0-150+f*-120,2,0,7);ctx.fill()}ctx.globalAlpha=1}}
 };
+
+/* ===== المقطع ١٠: «ما أحد أصبر على أذى سمعه من الله» — لا يُرسم شيء من الغيب؛ الناس نقاط نور ===== */
+function jagBubble(x,y,s,al,t,col='#C98A6A'){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.globalAlpha=al;ctx.fillStyle='rgba(40,18,22,.85)';ctx.strokeStyle=col;ctx.lineWidth=2/s*1.2;
+  ctx.beginPath();ctx.roundRect(-34,-20,68,36,10);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(-10,16);ctx.lineTo(-16,28);ctx.lineTo(2,16);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-24,-2);for(let i=0;i<=8;i++)ctx.lineTo(-24+i*6,-2+(i%2?-7:7)*(0.7+0.3*Math.sin(t*8+i)));ctx.stroke();ctx.restore()}
+CUES.sabr=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt;const HY=-200,CY=190;
+  // الناس: صفّ من نقاط النور أسفل المشهد
+  const crowd=Array.from({length:13},(_,i)=>[lerp(-420,420,i/12),CY+(i%2?10:-6)]);
+  crowd.forEach(([x,y],i)=>glowDot(x,y,5,a*clamp((t-M[0]-i*0.04)/0.4)));
+  // الصبر: أفقٌ ساكنٌ مضيء لا يضطرب، يشتدّ نوره مع التكرار
+  const hk=eout(clamp((t-M[0])/0.9)),rep=clamp((t-M[3])/0.8);const hw=460*hk;
+  const hg=ctx.createLinearGradient(-hw,0,hw,0);hg.addColorStop(0,`rgba(${PEACH},0)`);hg.addColorStop(0.5,`rgba(255,236,206,${a})`);hg.addColorStop(1,`rgba(${PEACH},0)`);ctx.fillStyle=hg;ctx.fillRect(-hw,HY-2-rep*1.5,hw*2,4+rep*3);
+  halo(0,HY,260+120*rep,a*hk*(0.25+0.2*rep));lbl('أصبر',0,HY-60,a*clamp((t-M[0]-0.3)/0.5),50+8*rep);
+  // الأذى: فقاعات كلام حادّة تصعد من بعض النقاط، فتذوب قبل أن تبلغ الأفق
+  const src=[1,4,6,8,11];const ad=clamp((t-M[1]+0.2)/0.4);
+  if(ad>0){src.forEach((ci,j)=>{for(let w=0;w<2;w++){const st=M[1]+j*0.35+w*2.3;const f=(t-st)/2.2;if(f<0||f>1)continue;const [x0,y0]=crowd[ci];const y=lerp(y0-40,HY+50,ease(f));const dis=clamp((f-0.75)/0.25);
+      jagBubble(x0+Math.sin(f*6+j)*14,y,1.45,a*(1-dis),t);if(dis>0)for(let k=0;k<6;k++){ctx.globalAlpha=a*(1-dis)*0.8;ctx.fillStyle=C.gold2;ctx.beginPath();ctx.arc(x0+(rnd(k+j)-0.5)*50,y-dis*30,1.8,0,7);ctx.fill()}ctx.globalAlpha=1}})}
+  // «يدعون له الولد»: فقاعات أكثر وأشدّ تصعد معًا
+  const dw=clamp((t-M[4])/0.4)*(1-clamp((t-M[6]+0.2)/0.5));if(dw>0){crowd.forEach(([x0,y0],i)=>{if(i%2)return;const f=clamp((t-M[4]-i*0.05)/1.6);jagBubble(x0,lerp(y0-50,HY+70,ease(f)),1.5,a*dw*(1-clamp((f-0.8)/0.2)),t,'#E07B5F')});
+    lbl('يدعون له الولد',0,CY+75,a*dw*clamp((t-M[5])/0.4),40,'#E9A27F')}
+  // «ثم يعافيهم»: قبّة عافية تنزل عليهم
+  const af=eout(clamp((t-M[6])/0.9));if(af>0){ctx.save();ctx.globalAlpha=a*af;ctx.strokeStyle=C.gold2;ctx.lineWidth=2.6;ctx.shadowColor=`rgba(${PEACH},.6)`;ctx.shadowBlur=14;ctx.beginPath();ctx.ellipse(0,CY+20,470,lerp(30,170,af),0,Math.PI,0);ctx.stroke();ctx.restore();
+    halo(0,CY,300,a*0.3*af);lbl('يعافيهم',-330,CY-150,a*clamp((t-M[6])/0.5),40)}
+  // «ويرزقهم»: نورٌ ينزل كالمطر الخفيف ويتجمّع عندهم
+  const rz=clamp((t-M[7])/0.5);if(rz>0){for(let i=0;i<60;i++){const f=((t-M[7])*0.55+rnd(i))%1;if(t-M[7]<rnd(i)*0.8)continue;ctx.globalAlpha=a*rz*Math.sin(f*Math.PI)*0.85;ctx.fillStyle=C.gold2;ctx.fillRect((rnd(i+3)-0.5)*880-1,lerp(HY+40,CY-20,f),2,12)}ctx.globalAlpha=1;
+    crowd.forEach(([x,y])=>halo(x,y,34,a*rz*0.5));lbl('ويرزقهم',330,CY-150,a*rz,40)}
+};
