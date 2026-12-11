@@ -890,3 +890,36 @@ CUES.sabr2=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt;const HY=
   const rz=clamp((t-M[7])/0.5);if(rz>0){for(let i=0;i<70;i++){const f=((t-M[7])*0.6+rnd(i))%1;if(t-M[7]<rnd(i)*0.7)continue;ctx.globalAlpha=a*rz*Math.sin(f*Math.PI)*0.9;ctx.fillStyle=C.gold2;ctx.fillRect((rnd(i+3)-0.5)*900-1,lerp(HY+60,CY-16,f),2,13)}ctx.globalAlpha=1;
     crowd.forEach(([x,y],i)=>halo(x,y,38+8*Math.sin(t*3+i),a*rz*0.55));lbl('ويرزقهم',320,CY-160,a*rz,44)}
   ctx.restore()};
+
+/* ===== المقطع ١١: أذى كعب بن الأشرف، والأمر بالصبر والعفو — الأشخاص نقاط، ولا تُرسم الأوثان ===== */
+const MIX11=Array.from({length:30},(_,i)=>({g:i%3,x:(rnd(i+200)-0.5)*760,y:(rnd(i+300)-0.5)*120+40}));
+const GX11=[280,0,-300],GC11=['#FFE9CC','#E07B5F','#B9C3D6'],GL11=['المسلمون','المشركون','اليهود'];
+CUES.kab1=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt;
+  const p1=1-clamp((t-(M[4]-0.6))/0.6),p2=clamp((t-M[4]+0.6)/0.6);
+  // ١) كان يهجو النبي ﷺ: هجاءٌ يتطاير نحو نقطة النور فيذوب قبلها — ويحرّض عليه كفار قريش
+  if(p1>0){const K=[-300,-40],N=[260,-40];glowDot(N[0],N[1],9,a*p1);halo(N[0],N[1],120,a*p1*0.35);
+    ctx.save();ctx.globalAlpha=a*p1*clamp((t-M[0])/0.5);ctx.fillStyle='#3A1E22';ctx.strokeStyle='#E07B5F';ctx.lineWidth=2;ctx.beginPath();ctx.arc(K[0],K[1],12,0,7);ctx.fill();ctx.stroke();ctx.restore();
+    lbl('كعب بن الأشرف',K[0],K[1]-50,a*p1*clamp((t-M[0])/0.5),32,'#E9A27F');
+    for(let i=0;i<6;i++){const st=M[1]+i*0.55,f=(t-st)/1.4;if(f<0||f>1)continue;const x=lerp(K[0]+40,N[0]-90,ease(f)),y=K[1]-Math.sin(f*Math.PI)*60;const dis=clamp((f-0.8)/0.2);jagBubble(x,y,1.2,a*p1*(1-dis),t,'#E07B5F')}
+    if(t>M[1])lbl('يهجو',(K[0]+N[0])/2,K[1]-120,a*p1*clamp((t-M[1])/0.4),36,'#E9A27F');
+    const ik=clamp((t-M[2])/0.6);if(ik>0){const Q=Array.from({length:7},(_,i)=>[-420+ (i%4)*40,120+Math.floor(i/4)*38]);
+      Q.forEach(([x,y],i)=>{const k=clamp((t-M[2]-i*0.06)/0.4);ctx.save();ctx.globalAlpha=a*p1*k;ctx.fillStyle='#C98A6A';ctx.beginPath();ctx.arc(x,y,7,0,7);ctx.fill();ctx.restore();
+        ctx.save();ctx.globalAlpha=a*p1*k*0.7;ctx.strokeStyle='#E07B5F';ctx.lineWidth=1.6;ctx.setLineDash([5,7]);ctx.lineDashOffset=t*30;ctx.beginPath();ctx.moveTo(K[0],K[1]+12);ctx.lineTo(x,y-8);ctx.stroke();ctx.restore()});
+      lbl('كفار قريش',-360,215,a*p1*clamp((t-M[3])/0.4),34,'#E9A27F')}}
+  // ٢) قدم المدينة وأهلها أخلاط: المدينة تُرسم، والنور يدخلها، ثم نقاط مختلطة تتفرّق ثم تتجمّع ثلاث فرق
+  if(p2>0){const fade3=1-clamp((t-M[12]+0.4)/0.6)*0.6;drawArt('madinah',0,-60,0.85,clamp((t-M[4]+0.3)/1.8),a*p2*fade3*0.8,3);
+    const nk=ease(clamp((t-M[4])/1.2));glowDot(lerp(420,0,nk),-60+lerp(0,-10,nk),8,a*p2*(1-clamp((t-M[6])/0.6)));
+    lbl('المدينة',0,-260,a*p2*clamp((t-M[5])/0.5)*(1-clamp((t-M[7])/0.5)),40);
+    MIX11.forEach((d,i)=>{const k=clamp((t-M[6]-i*0.02)/0.4);if(k<=0)return;
+      const jig=t>M[7]&&t<M[8]?1:0.3;let x=d.x+Math.sin(t*2.4+i)*20*jig,y=d.y+Math.cos(t*2+i*1.3)*14*jig+60;
+      const named=[M[8],M[9],M[11]][d.g];const go=ease(clamp((t-named)/0.9));const tx=GX11[d.g]+((i*37)%5-2)*26,ty=150+(((i*13)%3)-1)*30;x=lerp(x,tx,go);y=lerp(y,ty,go);
+      ctx.save();ctx.globalAlpha=a*p2*k;ctx.fillStyle=GC11[d.g];if(d.g===0){ctx.shadowColor='rgba(255,226,188,.9)';ctx.shadowBlur=10}ctx.beginPath();ctx.arc(x,y,6.5,0,7);ctx.fill();ctx.restore()});
+    [0,1,2].forEach(g=>{const named=[M[8],M[9],M[11]][g];lbl(GL11[g],GX11[g],245,a*p2*clamp((t-named-0.4)/0.5),38,g===0?C.gold2:g===1?'#FFB49A':'#D3DBEA')});
+    // ٣) وكانوا يؤذون النبي ﷺ وأصحابه: أذًى يتطاير نحو المسلمين — فأمر الله نبيه بالصبر والعفو: قوسٌ يحفظهم فيذوب الأذى
+    const sh=eout(clamp((t-M[13])/0.8));
+    if(t>M[12]){for(let i=0;i<8;i++){const st=M[12]+i*0.4,f=(t-st)/1.3;if(f<0||f>1)continue;const fromX=GX11[1+(i%2)];const x=lerp(fromX,GX11[0]-120*(sh>0?1:0.5),ease(f)),y=150-Math.sin(f*Math.PI)*120;
+        const dis=sh>0?clamp((f-0.6)/0.3):clamp((f-0.85)/0.15);jagBubble(x,y,1.1,a*(1-dis),t,'#E07B5F');if(dis>0&&sh>0)for(let q=0;q<5;q++){ctx.globalAlpha=a*(1-dis);ctx.fillStyle=C.gold2;ctx.beginPath();ctx.arc(x+(rnd(q+i)-0.5)*40,y-dis*20,1.8,0,7);ctx.fill()}ctx.globalAlpha=1}
+      lbl('يؤذونه وأصحابه',0,-150,a*clamp((t-M[12])/0.4)*(1-clamp((t-M[13])/0.5)),38,'#E9A27F')}
+    if(sh>0){ctx.save();ctx.globalAlpha=a*sh;ctx.strokeStyle=C.gold2;ctx.lineWidth=3;ctx.shadowColor='rgba(255,226,188,.9)';ctx.shadowBlur=16;ctx.beginPath();ctx.arc(GX11[0],170,125*sh,Math.PI*0.75,Math.PI*1.65);ctx.stroke();ctx.restore();halo(GX11[0],150,180,a*sh*0.4);
+      lbl('الصبر',GX11[0]-40,-30,a*clamp((t-M[14])/0.4),48);lbl('والعفو',GX11[0]+90,-30,a*clamp((t-M[15])/0.4),48)}}
+};
