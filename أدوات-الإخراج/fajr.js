@@ -956,3 +956,56 @@ CUES.kab2=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt;const GX=[
   if(sk>0){scroll11(-30,-110,300,150,sk,wr,a,gl);lbl('كتابًا',-30,-215,a*clamp((t-M[13])/0.4)*(1-gl),38);if(gl>0)lbl('صحيفة',-30,-215,a*gl,44);
     if(gl>0)[0,1,2].forEach(g=>{const [cx,cy]=gpos(g);ctx.save();ctx.globalAlpha=a*gl*0.8;ctx.strokeStyle=C.gold2;ctx.lineWidth=1.8;ctx.setLineDash([4,6]);ctx.lineDashOffset=-t*20;ctx.beginPath();ctx.moveTo(cx,cy-14);ctx.lineTo(-30,-35);ctx.stroke();ctx.restore()})}
 };
+
+/* ===== المقطع ١٢: قصة عبد الله بن أُبيّ — «اعفُ عنه واصفح» — الأشخاص نقاط نور ===== */
+function darkDot(x,y,r,al){ctx.save();ctx.globalAlpha=al;ctx.fillStyle='#3A1E22';ctx.strokeStyle='#E07B5F';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.stroke();ctx.restore()}
+function goldBubble(x,y,s,al,t){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.globalAlpha=al;ctx.fillStyle='rgba(9,14,30,.85)';ctx.strokeStyle=C.gold2;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-36,-20,72,36,10);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(10,16);ctx.lineTo(16,28);ctx.lineTo(-2,16);ctx.stroke();ctx.beginPath();ctx.moveTo(-24,-2);ctx.quadraticCurveTo(-12,-10,0,-2);ctx.quadraticCurveTo(12,6,24,-2);ctx.stroke();ctx.restore()}
+function crown(x,y,s,al){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.globalAlpha=al;ctx.strokeStyle='#E9A27F';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(-22,8);ctx.lineTo(-22,-8);ctx.lineTo(-11,2);ctx.lineTo(0,-14);ctx.lineTo(11,2);ctx.lineTo(22,-8);ctx.lineTo(22,8);ctx.closePath();ctx.stroke();ctx.restore()}
+CUES.ubayy=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt;
+  const ph=(a0,b0)=>clamp((t-a0+0.5)/0.6)*(1-clamp((t-b0+0.3)/0.6));
+  // ── أ) الطريق: يركب، ويُردف أسامة، يعود سعد بن عبادة
+  let v=ph(M[0],M[3]);if(v>0){const k=ease(clamp((t-M[0])/((M[3]-M[0])*0.95)));
+    ctx.save();ctx.globalAlpha=a*v*0.6;ctx.strokeStyle=C.gold;ctx.lineWidth=2;ctx.setLineDash([3,10]);ctx.beginPath();ctx.moveTo(430,90);ctx.quadraticCurveTo(0,40,-380,90);ctx.stroke();ctx.restore();
+    const x=lerp(430,-200,k),y=90-Math.sin(k*Math.PI)*36;glowDot(x,y,9,a*v);halo(x,y,90,a*v*0.3);
+    const us=clamp((t-M[1])/0.5);if(us>0)glowDot(x+34,y+6,6,a*v*us);if(us>0)lbl('أسامة',x+40,y+50,a*v*us*(1-clamp((t-M[2])/0.8)),30);
+    const hk=clamp((t-M[2])/0.6);drawArt('house',-380,20,0.42,hk,a*v*0.9,3);lbl('سعد بن عبادة',-380,-70,a*v*hk,32)}
+  // ── ب) المجلس: أخلاط، وابن أُبيّ، وابن رواحة، والعجاجة، و«لا تغبّروا علينا»، والسلام والقرآن
+  const SEAT=Array.from({length:14},(_,i)=>{const an=Math.PI*0.15+i*Math.PI*1.7/13;return[-120+Math.cos(an)*200,60+Math.sin(an)*90,i%3]});
+  const UB=SEAT[4],RW=SEAT[10];
+  v=ph(M[3],M[20]);if(v>0){
+    SEAT.forEach(([x,y,g],i)=>{const k=clamp((t-M[4]-i*0.04)/0.4);if(k<=0)return;
+      const fight=t>M[17]&&t<M[19]+1.2?1:0,calm=ease(clamp((t-M[19])/1.2));const jump=fight*Math.abs(Math.sin(t*9+i))*(t>M[18]?26:8)*(1-calm),jx=fight*Math.sin(t*13+i*2)*6*(1-calm);
+      if(i===4){darkDot(x+jx,y-jump,11,a*v*k);return}
+      ctx.save();ctx.globalAlpha=a*v*k;ctx.fillStyle=i===10?C.gold2:GC11[g];if(g===0||i===10){ctx.shadowColor='rgba(255,226,188,.9)';ctx.shadowBlur=10}ctx.beginPath();ctx.arc(x+jx,y-jump,i===10?8:6.5,0,7);ctx.fill();ctx.restore()});
+    lbl('مجلس فيه أخلاط',-120,-70,a*v*clamp((t-M[4])/0.4)*(1-clamp((t-M[5])/0.4)),34);
+    if(t>M[5])lbl('عبد الله بن أُبيّ',UB[0]-10,UB[1]-55,a*v*clamp((t-M[5])/0.4)*(1-clamp((t-M[13]-1.5)/0.5)),30,'#E9A27F');
+    if(t>M[6])lbl('عبد الله بن رواحة',RW[0]+10,RW[1]+48,a*v*clamp((t-M[6])/0.4)*(1-clamp((t-M[7])/0.5)),30);
+    // النبي ﷺ يقترب، والعجاجة
+    const ap=ease(clamp((t-M[3])/((M[7]-M[3])+0.8)));const Px=lerp(430,200,ap),Py=60;glowDot(Px,Py,9,a*v);halo(Px,Py,100,a*v*0.3);glowDot(Px+30,Py+6,6,a*v*(1-clamp((t-M[11])/0.6)));
+    const dust=clamp((t-M[7])/0.5)*(1-clamp((t-M[9]-0.8)/0.8));if(dust>0){for(let i=0;i<46;i++){const f=((t-M[7])*0.35+rnd(i))%1;const x=lerp(Px,UB[0]+40,f)+(rnd(i+5)-0.5)*90,y=Py+20-f*40+(rnd(i+9)-0.5)*70;ctx.globalAlpha=a*v*dust*0.55*Math.sin(f*Math.PI);ctx.fillStyle='#D8B48E';ctx.beginPath();ctx.arc(x,y,3+rnd(i)*3,0,7);ctx.fill()}ctx.globalAlpha=1;lbl('عجاجة الدابّة',Px-20,Py-110,a*v*dust*(1-clamp((t-M[8])/0.4)),32)}
+    const cv=clamp((t-M[8])/0.5)*(1-clamp((t-M[10])/0.6));if(cv>0){ctx.save();ctx.globalAlpha=a*v*cv;ctx.strokeStyle='#E9A27F';ctx.lineWidth=3;ctx.beginPath();ctx.arc(UB[0],UB[1],20,Math.PI*1.1,Math.PI*1.9);ctx.stroke();ctx.restore()}
+    const tg=clamp((t-M[9])/0.3)*(1-clamp((t-M[10])/0.5));if(tg>0){jagBubble(UB[0]+60,UB[1]-70,1.4,a*v*tg,t,'#E07B5F');lbl('لا تغبّروا علينا',UB[0]+60,UB[1]-130,a*v*tg,34,'#E9A27F')}
+    if(t>M[10]&&t<M[13])pulses(Px,Py,M[10],t,20,70,a*v);if(t>M[10])lbl('فسلّم عليهم',Px,Py-80,a*v*clamp((t-M[10])/0.4)*(1-clamp((t-M[11])/0.4)),32);
+    const qk=clamp((t-M[12])/0.6)*(1-clamp((t-M[13])/0.5));if(qk>0){drawArt('mushaf',Px,Py-110,0.28,clamp((t-M[12])/1.2),a*v*qk,3);for(let i=0;i<3;i++){const l=((t-M[12])*0.5+i/3)%1;ctx.save();ctx.globalAlpha=a*v*qk*0.5*(1-l);ctx.strokeStyle=C.gold2;ctx.lineWidth=2;ctx.beginPath();ctx.arc(Px,Py,40+l*320,Math.PI*0.6,Math.PI*1.4);ctx.stroke();ctx.restore()}}
+    // ج) «ارجع إلى رحلك» و«اغشنا في مجالسنا»، ثم الاستباب، ثم يخفضهم
+    const ub2=clamp((t-M[13])/0.3)*(1-clamp((t-M[15])/0.5));if(ub2>0){jagBubble(UB[0]+70,UB[1]-70,1.5,a*v*ub2,t,'#E07B5F');if(t>M[14]){const f=clamp((t-M[14])/0.8);ctx.save();ctx.globalAlpha=a*v*ub2;ctx.strokeStyle='#E07B5F';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(Px-30,Py-40);ctx.lineTo(Px+lerp(0,140,f),Py-40);ctx.lineTo(Px+lerp(0,140,f)-14,Py-52);ctx.moveTo(Px+lerp(0,140,f),Py-40);ctx.lineTo(Px+lerp(0,140,f)-14,Py-28);ctx.stroke();ctx.restore();lbl('ارجع إلى رحلك',Px+60,Py-90,a*v*ub2*f,32,'#E9A27F')}}
+    const rw=clamp((t-M[16])/0.3)*(1-clamp((t-M[17])/0.5));if(rw>0){goldBubble(RW[0]+50,RW[1]+70,1.5,a*v*rw,t);lbl('اغشَنا في مجالسنا',RW[0]+50,RW[1]+125,a*v*rw,32)}
+    const fi=clamp((t-M[17])/0.3)*(1-clamp((t-M[19]+0.2)/0.6));if(fi>0){for(let i=0;i<8;i++){const [x0,y0]=SEAT[(i*5)%14],[x1,y1]=SEAT[(i*5+7)%14];const f=((t-M[17])*1.1+i*0.13)%1;jagBubble(lerp(x0,x1,f),lerp(y0,y1,f)-60*Math.sin(f*Math.PI),1.0,a*v*fi*Math.sin(f*Math.PI),t,'#E07B5F')}
+      lbl('فاستبّوا',-120,-80,a*v*fi,38,'#E9A27F');if(t>M[18])lbl('حتى همّوا أن يتواثبوا',-120,200,a*v*fi,32,'#E9A27F')}
+    const cm=clamp((t-M[19])/0.4);if(cm>0&&t<M[20]+0.4){for(let i=0;i<4;i++){const l=((t-M[19])*0.6+i/4)%1;ringAt(Px,Py,30+l*380,a*v*0.5*(1-l),2.2)}lbl('يخفضهم',Px,Py-90,a*v*cm,40)}}
+  // ── د) يدخل على سعد: «اعفُ عنه واصفح»، والتاج الذي رُدّ، ثم «فعفا عنه النبي ﷺ»
+  v=clamp((t-M[20]+0.2)/0.6);if(v>0){const k=ease(clamp((t-M[20])/((M[21]-M[20])+0.4)));const hx=-250,hy=20;
+    drawArt('house',hx,hy,0.55,clamp((t-M[20])/1.6),a*v*(1-clamp((t-M[25]+0.3)/0.6)),3);
+    const Px=lerp(380,hx+90,k),Py=110;glowDot(Px,Py,9,a*v);halo(Px,Py,90,a*v*0.3);const S=[hx+70,110];glowDot(S[0],S[1],7,a*v*clamp((t-M[21])/0.5));lbl('سعد',S[0],S[1]+44,a*v*clamp((t-M[21])/0.5)*(1-clamp((t-M[25])/0.5)),30);
+    const q1=clamp((t-M[22])/0.3)*(1-clamp((t-M[23])/0.4));if(q1>0){goldBubble(Px,Py-70,1.3,a*v*q1,t);lbl('ألم تسمع ما قال أبو حُباب؟',Px-40,Py-130,a*v*q1,30)}
+    const af=clamp((t-M[23])/0.4)*(1-clamp((t-M[25]+0.2)/0.5));if(af>0){goldBubble(S[0]+60,S[1]-80,1.6,a*v*af,t);lbl('اعفُ عنه واصفح',S[0]+120,S[1]-150,a*v*af,44);halo(S[0]+60,S[1]-80,140,a*v*af*0.4)}
+    // أهل البحيرة اصطلحوا أن يتوّجوه — فلما ردّ الله ذلك بالحق شَرِق بذلك
+    const cy=clamp((t-M[25])/0.6)*(1-clamp((t-M[30]+1.0)/0.8)),U=[60,60];if(cy>0){drawArt('madinah',60,10,0.55,clamp((t-M[25])/1.4),a*v*cy*0.7,2.6);darkDot(U[0],U[1],12,a*v*cy);lbl('أهل البُحيرة',60,-110,a*v*cy*(1-clamp((t-M[26])/0.5)),34);
+      const cr=clamp((t-M[26])/0.5)*(1-ease(clamp((t-M[28])/0.9)));crown(U[0],U[1]-38,1.5,a*v*cr);const band=clamp((t-M[27])/0.5)*(1-ease(clamp((t-M[28])/0.9)));if(band>0){ctx.save();ctx.globalAlpha=a*v*band;ctx.strokeStyle='#E9A27F';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(U[0],U[1]-14,22,6,0,0,7);ctx.stroke();ctx.restore()}
+      if(t>M[28]){for(let i=0;i<12;i++){const f=clamp((t-M[28])/1.0);ctx.globalAlpha=a*v*(1-f);ctx.fillStyle='#E9A27F';ctx.beginPath();ctx.arc(U[0]+(rnd(i)-0.5)*60*f,U[1]-40-f*50,2,0,7);ctx.fill()}ctx.globalAlpha=1;lbl('ردّه الله بالحق',U[0],U[1]-110,a*v*clamp((t-M[28])/0.4)*(1-clamp((t-M[29])/0.5)),32)}
+      const sh=clamp((t-M[29])/0.4);if(sh>0){pulses(U[0],U[1],M[29],t,16,40,a*v*cy,3,'#B5654F');lbl('شَرِق بذلك',U[0],U[1]-110,a*v*sh*cy,34,'#E9A27F')}}
+    // فعفا عنه النبي ﷺ
+    const fo=eout(clamp((t-M[30])/1.0));if(fo>0){const U2=[60,60];darkDot(U2[0],U2[1],12*(1-fo*0.3),a*v*(1-fo));glowDot(U2[0],U2[1],8,a*v*fo);halo(U2[0],U2[1],220*fo+40,a*v*0.55*fo);pulses(U2[0],U2[1],M[30],t,30,160,a*v,4);
+      ctx.save();ctx.globalAlpha=a*v*fo*0.8;ctx.strokeStyle=C.gold2;ctx.lineWidth=2;ctx.setLineDash([4,6]);ctx.beginPath();ctx.moveTo(Px,Py);ctx.lineTo(U2[0]+14,U2[1]);ctx.stroke();ctx.restore();lbl('فعفا عنه النبيّ ﷺ',0,-130,a*v*fo,46)}}
+};
