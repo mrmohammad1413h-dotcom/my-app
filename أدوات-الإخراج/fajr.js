@@ -1015,23 +1015,29 @@ function burdRing(x,y,rx,ry,al,t,mark){ctx.save();ctx.translate(x,y);ctx.globalA
   ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<=48;i++){const an=i/48*6.283,r=1+(i%2?0.12:0);const xx=Math.cos(an)*rx*1.12*r,yy=Math.sin(an)*ry*1.12*r;i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)}ctx.stroke();
   if(mark>0){ctx.globalAlpha=al*mark;ctx.strokeStyle='#F29A6E';ctx.lineWidth=5;ctx.shadowColor='rgba(242,154,110,.8)';ctx.shadowBlur=12;ctx.beginPath();ctx.ellipse(0,0,rx*1.12,ry*1.12,0,Math.PI*0.85,Math.PI*1.25);ctx.stroke()}ctx.restore()}
 CUES.araabi=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt;
-  const walk=clamp((t-M[0])/((M[3]-M[0])+0.5));const P=[lerp(260,120,ease(walk)),40],A=[P[0]+70,58];
+  const walk=clamp((t-M[0])/((M[3]-M[0])+0.5));const jk=t>M[4]?Math.exp(-(t-M[4])*2.2)*Math.min(1,(t-M[4])*10):0;const P=[lerp(260,120,ease(walk))-jk*40,40],A=[lerp(260,120,ease(walk))+70,58];
   // اهتزاز الكاميرا لحظة الجبذة
   const jl=t-M[4];const sh=jl>0&&jl<0.6?Math.sin(jl*60)*10*(1-jl/0.6):0;ctx.save();ctx.translate(sh,0);
+  const zm=1+0.75*ease(clamp((t-M[5])/0.9))*(1-ease(clamp((t-M[7]+0.2)/0.8)));if(zm>1.001){ctx.translate(P[0],P[1]);ctx.scale(zm,zm);ctx.translate(-P[0],-P[1])}
   ctx.save();ctx.globalAlpha=a*0.5*clamp((t-M[0])/0.5);ctx.strokeStyle=C.gold;ctx.lineWidth=2;ctx.setLineDash([3,10]);ctx.beginPath();ctx.moveTo(460,90);ctx.lineTo(-460,90);ctx.stroke();ctx.restore();
   glowDot(P[0],P[1],10,a*clamp((t-M[0])/0.5));halo(P[0],P[1],110,a*0.3);glowDot(A[0],A[1],6,a*clamp((t-M[0]-0.2)/0.5));
   if(t>M[0])lbl('أنس',A[0]+10,A[1]+44,a*clamp((t-M[0])/0.4)*(1-clamp((t-M[2])/0.5)),30);
   // البُرد النجراني غليظ الحاشية
   const bk=eout(clamp((t-M[1])/0.8));const yank=t>M[4]?Math.exp(-(t-M[4])*1.6)*Math.min(1,(t-M[4])*8):0;const mark=clamp((t-M[6])/0.6);
-  if(bk>0){ctx.save();ctx.translate(P[0],P[1]);ctx.scale(1+yank*0.6,1-yank*0.25);ctx.translate(-yank*60,0);burdRing(0,0,46*bk,46*bk,a,t,mark);ctx.restore();
+  if(bk>0){ctx.save();ctx.translate(P[0],P[1]);ctx.translate(-yank*34,0);ctx.scale(1+yank*0.35,1-yank*0.2);burdRing(0,0,46*bk,46*bk,a,t,0);ctx.restore();
+    // الحاشية تنضغط على النور نفسه (العاتق) من الجهة المقابلة للجبذ، ثم يبقى أثرها عليه
+    if(yank>0.05){ctx.save();ctx.globalAlpha=a*yank;ctx.strokeStyle='#F29A6E';ctx.lineWidth=6;ctx.shadowColor='rgba(242,154,110,.9)';ctx.shadowBlur=16;ctx.beginPath();ctx.arc(P[0]-yank*34,P[1],22+ (1-yank)*20,-0.9,0.9);ctx.stroke();ctx.restore()}
+    if(mark>0){halo(P[0],P[1],40,a*mark*0.6);ctx.save();ctx.globalAlpha=a*mark;ctx.strokeStyle='#F07A55';ctx.lineWidth=5;ctx.lineCap='round';ctx.shadowColor='rgba(240,122,85,.95)';ctx.shadowBlur=14;ctx.beginPath();ctx.arc(P[0],P[1],24,-0.85,0.85);ctx.stroke();
+      ctx.globalAlpha=a*mark*0.6;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(P[0],P[1],31,-0.75,0.75);ctx.stroke();ctx.restore();
+      if(t>M[6]&&t<M[7]+0.3){const l=t-M[6];ctx.save();ctx.globalAlpha=a*clamp(1-l/1.6);ctx.strokeStyle='#F29A6E';ctx.lineWidth=2;ctx.setLineDash([4,5]);ctx.beginPath();ctx.arc(P[0],P[1],34+l*8,-0.9,0.9);ctx.stroke();ctx.restore()}}
     lbl('بُرد نجرانيّ غليظ الحاشية',P[0],P[1]-90,a*bk*(1-clamp((t-M[3])/0.5)),32)}
   // فأدركه أعرابي: يأتي مسرعًا من الخلف
   const ar=ease(clamp((t-M[3])/0.9));const B=[lerp(-520,P[0]-190,ar),46];if(ar>0){for(let i=1;i<=4;i++){ctx.save();ctx.globalAlpha=a*0.25*(1-i/5)*(1-clamp((t-M[3]-0.9)/0.4));ctx.fillStyle='#E9A27F';ctx.beginPath();ctx.arc(B[0]-i*30*(1-ar+0.2),B[1],7,0,7);ctx.fill();ctx.restore()}
     ctx.save();ctx.globalAlpha=a;ctx.fillStyle='#E9A27F';ctx.beginPath();ctx.arc(B[0],B[1],8,0,7);ctx.fill();ctx.restore();lbl('أعرابيّ',B[0],B[1]+44,a*ar,32,'#E9A27F')}
   // فجبذه بردائه جبذةً شديدة: خيط مشدود وخطوط شدّ
-  if(t>M[4]){const tk=clamp((t-M[4])/0.3)*(1-clamp((t-M[7])/0.6));ctx.save();ctx.globalAlpha=a*tk;ctx.strokeStyle='#F29A6E';ctx.lineWidth=3+4*yank;ctx.beginPath();ctx.moveTo(B[0]+8,B[1]);ctx.lineTo(P[0]-46-yank*60,P[1]);ctx.stroke();
+  if(t>M[4]){const tk=clamp((t-M[4])/0.3)*(1-clamp((t-M[6]+0.3)/0.4));ctx.save();ctx.globalAlpha=a*tk;ctx.strokeStyle='#F29A6E';ctx.lineWidth=3+4*yank;ctx.beginPath();ctx.moveTo(B[0]+8,B[1]);ctx.lineTo(P[0]-46-yank*60,P[1]);ctx.stroke();
     for(let i=0;i<4;i++){ctx.globalAlpha=a*tk*yank;ctx.beginPath();ctx.moveTo(B[0]-20-i*16,B[1]-30+i*20);ctx.lineTo(B[0]-50-i*16,B[1]-30+i*20);ctx.stroke()}ctx.restore();lbl('جبذةً شديدة',(B[0]+P[0])/2,B[1]-70,a*tk,40,'#F29A6E')}
-  if(mark>0)lbl('أثّرت بها حاشية الرداء',P[0],P[1]-150,a*mark*(1-clamp((t-M[7])/0.5)),32,'#F29A6E');
+  if(mark>0)lbl('أثّرت الحاشية في عاتقه ﷺ',P[0],P[1]-92,a*mark*(1-clamp((t-M[7])/0.5)),32,'#F29A6E');
   // يا محمد، مُرْ لي من مال الله الذي عندك
   const q=clamp((t-M[7])/0.3)*(1-clamp((t-M[8])/0.5));if(q>0){jagBubble(B[0]+20,B[1]-80,1.5,a*q,t,'#E9A27F');lbl('مُرْ لي من مال الله',B[0]+20,B[1]-140,a*q,34,'#E9A27F')}
   // فالتفت إليه فضحك: يلتفت النور إليه بدفء
