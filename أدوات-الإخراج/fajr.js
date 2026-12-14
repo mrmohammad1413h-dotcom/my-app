@@ -1009,3 +1009,36 @@ CUES.ubayy=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt;
     const fo=eout(clamp((t-M[30])/1.0));if(fo>0){const U2=[60,60];darkDot(U2[0],U2[1],12*(1-fo*0.3),a*v*(1-fo));glowDot(U2[0],U2[1],8,a*v*fo);halo(U2[0],U2[1],220*fo+40,a*v*0.55*fo);pulses(U2[0],U2[1],M[30],t,30,160,a*v,4);
       ctx.save();ctx.globalAlpha=a*v*fo*0.8;ctx.strokeStyle=C.gold2;ctx.lineWidth=2;ctx.setLineDash([4,6]);ctx.beginPath();ctx.moveTo(Px,Py);ctx.lineTo(U2[0]+14,U2[1]);ctx.stroke();ctx.restore();lbl('فعفا عنه النبيّ ﷺ',0,-130,a*v*fo,46)}}
 };
+
+/* ===== المقطع ١٣: الأعرابي يجبذ الرداء — لا يُرسم جسد؛ البُرد حلقةٌ منسوجة حول نقطة النور ===== */
+function burdRing(x,y,rx,ry,al,t,mark){ctx.save();ctx.translate(x,y);ctx.globalAlpha=al;ctx.strokeStyle=C.gold2;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,7);ctx.stroke();
+  ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<=48;i++){const an=i/48*6.283,r=1+(i%2?0.12:0);const xx=Math.cos(an)*rx*1.12*r,yy=Math.sin(an)*ry*1.12*r;i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)}ctx.stroke();
+  if(mark>0){ctx.globalAlpha=al*mark;ctx.strokeStyle='#F29A6E';ctx.lineWidth=5;ctx.shadowColor='rgba(242,154,110,.8)';ctx.shadowBlur=12;ctx.beginPath();ctx.ellipse(0,0,rx*1.12,ry*1.12,0,Math.PI*0.85,Math.PI*1.25);ctx.stroke()}ctx.restore()}
+CUES.araabi=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt;
+  const walk=clamp((t-M[0])/((M[3]-M[0])+0.5));const P=[lerp(260,120,ease(walk)),40],A=[P[0]+70,58];
+  // اهتزاز الكاميرا لحظة الجبذة
+  const jl=t-M[4];const sh=jl>0&&jl<0.6?Math.sin(jl*60)*10*(1-jl/0.6):0;ctx.save();ctx.translate(sh,0);
+  ctx.save();ctx.globalAlpha=a*0.5*clamp((t-M[0])/0.5);ctx.strokeStyle=C.gold;ctx.lineWidth=2;ctx.setLineDash([3,10]);ctx.beginPath();ctx.moveTo(460,90);ctx.lineTo(-460,90);ctx.stroke();ctx.restore();
+  glowDot(P[0],P[1],10,a*clamp((t-M[0])/0.5));halo(P[0],P[1],110,a*0.3);glowDot(A[0],A[1],6,a*clamp((t-M[0]-0.2)/0.5));
+  if(t>M[0])lbl('أنس',A[0]+10,A[1]+44,a*clamp((t-M[0])/0.4)*(1-clamp((t-M[2])/0.5)),30);
+  // البُرد النجراني غليظ الحاشية
+  const bk=eout(clamp((t-M[1])/0.8));const yank=t>M[4]?Math.exp(-(t-M[4])*1.6)*Math.min(1,(t-M[4])*8):0;const mark=clamp((t-M[6])/0.6);
+  if(bk>0){ctx.save();ctx.translate(P[0],P[1]);ctx.scale(1+yank*0.6,1-yank*0.25);ctx.translate(-yank*60,0);burdRing(0,0,46*bk,46*bk,a,t,mark);ctx.restore();
+    lbl('بُرد نجرانيّ غليظ الحاشية',P[0],P[1]-90,a*bk*(1-clamp((t-M[3])/0.5)),32)}
+  // فأدركه أعرابي: يأتي مسرعًا من الخلف
+  const ar=ease(clamp((t-M[3])/0.9));const B=[lerp(-520,P[0]-190,ar),46];if(ar>0){for(let i=1;i<=4;i++){ctx.save();ctx.globalAlpha=a*0.25*(1-i/5)*(1-clamp((t-M[3]-0.9)/0.4));ctx.fillStyle='#E9A27F';ctx.beginPath();ctx.arc(B[0]-i*30*(1-ar+0.2),B[1],7,0,7);ctx.fill();ctx.restore()}
+    ctx.save();ctx.globalAlpha=a;ctx.fillStyle='#E9A27F';ctx.beginPath();ctx.arc(B[0],B[1],8,0,7);ctx.fill();ctx.restore();lbl('أعرابيّ',B[0],B[1]+44,a*ar,32,'#E9A27F')}
+  // فجبذه بردائه جبذةً شديدة: خيط مشدود وخطوط شدّ
+  if(t>M[4]){const tk=clamp((t-M[4])/0.3)*(1-clamp((t-M[7])/0.6));ctx.save();ctx.globalAlpha=a*tk;ctx.strokeStyle='#F29A6E';ctx.lineWidth=3+4*yank;ctx.beginPath();ctx.moveTo(B[0]+8,B[1]);ctx.lineTo(P[0]-46-yank*60,P[1]);ctx.stroke();
+    for(let i=0;i<4;i++){ctx.globalAlpha=a*tk*yank;ctx.beginPath();ctx.moveTo(B[0]-20-i*16,B[1]-30+i*20);ctx.lineTo(B[0]-50-i*16,B[1]-30+i*20);ctx.stroke()}ctx.restore();lbl('جبذةً شديدة',(B[0]+P[0])/2,B[1]-70,a*tk,40,'#F29A6E')}
+  if(mark>0)lbl('أثّرت بها حاشية الرداء',P[0],P[1]-150,a*mark*(1-clamp((t-M[7])/0.5)),32,'#F29A6E');
+  // يا محمد، مُرْ لي من مال الله الذي عندك
+  const q=clamp((t-M[7])/0.3)*(1-clamp((t-M[8])/0.5));if(q>0){jagBubble(B[0]+20,B[1]-80,1.5,a*q,t,'#E9A27F');lbl('مُرْ لي من مال الله',B[0]+20,B[1]-140,a*q,34,'#E9A27F')}
+  // فالتفت إليه فضحك: يلتفت النور إليه بدفء
+  const tu=clamp((t-M[8])/0.6);if(tu>0){const sw=ctx.createLinearGradient(P[0],0,B[0],0);sw.addColorStop(0,`rgba(255,226,188,${0.45*a*tu})`);sw.addColorStop(1,'rgba(255,226,188,0)');ctx.fillStyle=sw;ctx.beginPath();ctx.moveTo(P[0],P[1]-12);ctx.lineTo(B[0],B[1]-70);ctx.lineTo(B[0],B[1]+70);ctx.lineTo(P[0],P[1]+12);ctx.closePath();ctx.fill();
+    if(t>M[9])pulses(P[0],P[1],M[9],t,30,90,a,3);lbl('فضحك',P[0],P[1]-100,a*clamp((t-M[9])/0.4),46)}
+  // ثم أمر له بعطاء: عطايا من نور تنتقل إليه، ويضيء
+  const g=clamp((t-M[10])/0.4);if(g>0){for(let i=0;i<9;i++){const f=clamp((t-M[10]-i*0.12)/1.0);if(f<=0)continue;const x=lerp(P[0],B[0],ease(f)),y=lerp(P[1],B[1],ease(f))-Math.sin(f*Math.PI)*90;
+      ctx.save();ctx.globalAlpha=a*(f<1?1:0.0);ctx.fillStyle=C.gold2;ctx.strokeStyle='#B88F45';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,y,9,9*Math.abs(Math.cos(t*6+i)),0,0,7);ctx.fill();ctx.stroke();ctx.restore()}
+    const lit=clamp((t-M[10]-1.0)/0.6);halo(B[0],B[1],120,a*0.55*lit);glowDot(B[0],B[1],7,a*lit);lbl('بعطاء',B[0],B[1]-110,a*g,46)}
+  ctx.restore()};
