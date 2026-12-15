@@ -1048,3 +1048,28 @@ CUES.araabi=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt;
       ctx.save();ctx.globalAlpha=a*(f<1?1:0.0);ctx.fillStyle=C.gold2;ctx.strokeStyle='#B88F45';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,y,9,9*Math.abs(Math.cos(t*6+i)),0,0,7);ctx.fill();ctx.stroke();ctx.restore()}
     const lit=clamp((t-M[10]-1.0)/0.6);halo(B[0],B[1],120,a*0.55*lit);glowDot(B[0],B[1],7,a*lit);lbl('بعطاء',B[0],B[1]-110,a*g,46)}
   ctx.restore()};
+
+/* ===== المقطع ١٤: «ما ضرب رسول الله ﷺ شيئًا قط بيده» ===== */
+function strike(x,y,txt,k,al,col='#E9A27F'){if(al<=0)return;lbl(txt,x,y,al,40,col);if(k>0){ctx.save();ctx.globalAlpha=al;ctx.strokeStyle='#F07A55';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x+110,y);ctx.lineTo(x+110-220*eout(k),y);ctx.stroke();ctx.restore()}}
+CUES.maDaraba=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt;const P=[0,40];
+  glowDot(P[0],P[1],11,a*clamp((t-M[0]+0.2)/0.5));halo(P[0],P[1],130,a*0.35);
+  // ١) ما ضرب شيئًا قط بيده: ضربةٌ تهمّ أن تنزل ثم تتحوّل نورًا لا يقع
+  const p1=1-clamp((t-M[5]+0.3)/0.5);if(p1>0){const sk=clamp((t-M[1])/0.7);if(sk>0){const f=ease(sk);ctx.save();ctx.globalAlpha=a*p1*(1-clamp((t-M[1]-0.9)/0.6));ctx.strokeStyle='#F07A55';ctx.lineWidth=4;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(150,-160);ctx.lineTo(lerp(150,60,f),lerp(-160,-30,f));ctx.stroke();ctx.restore();if(sk>=1)for(let i=0;i<14;i++){const g=clamp((t-M[1]-0.7)/0.9);ctx.globalAlpha=a*p1*(1-g);ctx.fillStyle=C.gold2;ctx.beginPath();ctx.arc(60+(rnd(i)-0.5)*70*g,-30-g*70*rnd(i+3),2,0,7);ctx.fill()}ctx.globalAlpha=1}
+    strike(0,-200,'ضربَ بيده',clamp((t-M[2])/0.5),a*p1*clamp((t-M[1])/0.4));
+    // ولا امرأةً ولا خادمًا: نقطتان تحفّهما هالة أمان
+    [[ -230,110,'ولا امرأةً',M[3]],[230,110,'ولا خادمًا',M[4]-0.6]].forEach(([x,y,tx,m])=>{const k=clamp((t-m)/0.5);if(k<=0)return;glowDot(x,y,7,a*p1*k);ringAt(x,y,34,a*p1*k*0.8,2);lbl(tx,x,y+60,a*p1*k,36)})}
+  // ٢) إلا أن يجاهد في سبيل الله: طريقٌ مستقيمٌ صاعد
+  const p2=clamp((t-M[5]+0.3)/0.5)*(1-clamp((t-M[6]+0.3)/0.5));if(p2>0){const k=eout(clamp((t-M[5])/0.9));ctx.save();ctx.globalAlpha=a*p2;ctx.strokeStyle=C.gold2;ctx.lineWidth=3;ctx.shadowColor='rgba(255,226,188,.8)';ctx.shadowBlur=12;ctx.beginPath();ctx.moveTo(0,20);ctx.lineTo(0,20-220*k);ctx.stroke();ctx.beginPath();ctx.moveTo(-14,34-220*k);ctx.lineTo(0,20-220*k);ctx.lineTo(14,34-220*k);ctx.stroke();ctx.restore();lbl('في سبيل الله',0,-240,a*p2*k,42)}
+  // ٣) وما نيل منه شيءٌ قط فينتقم من صاحبه: أذًى يصيب النور، وانتقامٌ يهمّ ثم يُمحى
+  const p3=clamp((t-M[6]+0.3)/0.5)*(1-clamp((t-M[9]+0.3)/0.5));if(p3>0){for(let i=0;i<3;i++){const f=clamp((t-M[6]-i*0.35)/1.1);if(f<=0||f>=1)continue;const x=lerp(-420,-60,ease(f)),y=lerp(-120,20,ease(f));jagBubble(x,y,1.3,a*p3*(1-clamp((f-0.85)/0.15)),t,'#E07B5F')}
+    if(t>M[6]+0.8)pulses(P[0],P[1],M[6]+0.8,t,24,40,a*p3,2,'#E9A27F');
+    const rv=clamp((t-M[7])/0.5);if(rv>0){ctx.save();ctx.globalAlpha=a*p3*(1-clamp((t-M[8])/0.6))*0.8;ctx.strokeStyle='#E07B5F';ctx.lineWidth=3;ctx.setLineDash([6,6]);ctx.beginPath();ctx.moveTo(-30,0);ctx.lineTo(-30-240*eout(rv),-90*eout(rv));ctx.stroke();ctx.restore()}
+    strike(-120,-200,'فينتقمَ من صاحبه',clamp((t-M[8])/0.5),a*p3*clamp((t-M[7])/0.4))}
+  // ٤) إلا أن تُنتهك محارم الله: حدٌّ من نور يُخرق — فينتقم لله: يرتفع النور ويرمّم الحدّ
+  const p4=clamp((t-M[9]+0.3)/0.5);if(p4>0){const R=230,br=clamp((t-M[10])/0.6),fx=eout(clamp((t-M[11])/0.9));
+    ctx.save();ctx.globalAlpha=a*p4;ctx.strokeStyle=mix('#E8B98A','#FFE9CC',fx);ctx.lineWidth=3+2*fx;ctx.shadowColor=`rgba(255,226,188,${0.4+0.5*fx})`;ctx.shadowBlur=12+16*fx;const gap=br*(1-fx)*0.5;
+    ctx.beginPath();ctx.arc(P[0],P[1],R*0.7,-Math.PI/2+gap,Math.PI*1.5-gap);ctx.stroke();ctx.restore();lbl('محارم الله',0,P[1]-75,a*p4*(1-clamp((t-M[11])/0.5)),36);
+    if(br>0&&fx<1){for(let i=0;i<5;i++){ctx.save();ctx.globalAlpha=a*p4*br*(1-fx);ctx.strokeStyle='#E07B5F';ctx.lineWidth=2.4;const an=-Math.PI/2+(i-2)*0.12;ctx.beginPath();ctx.moveTo(Math.cos(an)*R*0.7,P[1]+Math.sin(an)*R*0.7);ctx.lineTo(Math.cos(an)*R*0.45,P[1]+Math.sin(an)*R*0.45+i*4);ctx.stroke();ctx.restore()}lbl('يُنتهَك',-220,-140,a*p4*br*(1-fx),36,'#E9A27F')}
+    if(fx>0){halo(P[0],P[1],R*fx,a*0.35*fx);pulses(P[0],P[1],M[11],t,R*0.7,60,a,3);lbl('فينتقم لله عزّ وجلّ',0,P[1]-R*0.7-40,a*fx,42)}}
+};
