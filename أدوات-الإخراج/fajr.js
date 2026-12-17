@@ -1285,3 +1285,22 @@ CUES.fawaid2=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt;
       const x2=f>0.33?px:x,y2=f>0.33?py-16:y;ctx.save();ctx.globalAlpha=al;ctx.fillStyle=mix('#5A5F78','#FFF1DC',f);ctx.beginPath();ctx.arc(x2,y2,7,0,7);ctx.fill();ctx.restore();if(f>0.8)halo(x2,y2,30,al*0.5)}
     if(t>M[25])lbl('لغير المسلمين',-230,300,al*clamp((t-M[25])/0.4),38)});
 };
+
+/* ===== الختام والدعاء (يُلحق بالمقطع ١٦): يدا الشيخ رحمه الله في دعائه بخطٍّ ذهبي ===== */
+CUES.khitam=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt;
+  const p1=clamp((t-M[0]+0.3)/0.6)*(1-clamp((t-M[7]+0.3)/0.6));
+  if(p1>0){drawArt('hands',0,120,0.85,clamp((t-M[0])/1.8),a*p1,3.2);for(let i=0;i<8;i++){const f=((t-M[0])*0.4+i/8)%1;glowDot((rnd(i)-0.5)*120,40-f*320,3,a*p1*Math.sin(f*Math.PI))}
+    halo(0,-40,180,a*p1*0.35);lbl('وأسأل الله عزّ وجلّ',0,-300,a*p1*clamp((t-M[0]-0.3)/0.5)*(1-clamp((t-M[1])/0.5)),44);
+    const h=clamp((t-M[1])/0.5);if(h>0){lbl('حُجّةً لنا',140,-300,a*p1*h,46);lbl('لا علينا',-150,-300,a*p1*clamp((t-M[2])/0.4)*0.55,38,'#C99A86')}
+    // وأن يعيننا وجميع المسلمين: نقاطٌ كثيرة تضيء حول الدعاء
+    const mu=ease(clamp((t-M[3])/1.2));if(mu>0){for(let i=0;i<26;i++){const an=i/26*6.283+t*0.08,r=lerp(600,300+rnd(i)*60,mu);glowDot(Math.cos(an)*r,60+Math.sin(an)*r*0.42,4.5,a*p1*mu)}}
+    // على اتّباع سنّته واقتفاء أثره ﷺ: طريقٌ من نورٍ تمضي عليه النقاط متتابعة
+    const pa=clamp((t-M[4])/0.6);if(pa>0){ctx.save();ctx.globalAlpha=a*p1*pa;ctx.strokeStyle=C.gold2;ctx.lineWidth=4;ctx.shadowColor='rgba(255,226,188,.8)';ctx.shadowBlur=12;ctx.beginPath();ctx.moveTo(-420,330);ctx.quadraticCurveTo(0,250,420*pa,200-40*pa);ctx.stroke();ctx.restore();
+      for(let i=0;i<8;i++){const f=((t-M[4])*0.22+i/8)%1;const u=f*pa;const x=lerp(-420,420,u),y=Math.pow(1-u,2)*330+2*(1-u)*u*250+u*u*160;glowDot(x,y-14,5,a*p1*pa)}lbl('اتّباع سنّته',0,400,a*p1*pa,40)}}
+  // والله أعلم — وتقبّلوا تحيات محدّثكم: اسم الشيخ في محراب
+  const p2=clamp((t-M[7]+0.2)/0.6);if(p2>0){const fr=eout(clamp((t-M[8])/1.0));ctx.save();ctx.translate(0,-20);ctx.scale(0.85,0.85);ctx.fillStyle='rgba(7,12,26,0.55)';ctx.globalAlpha=a*p2*fr;ctx.fill(ART.cartouche[0].p);ctx.restore();drawArt('cartouche',0,-20,0.85,fr,a*p2,3.2);
+    lbl('والله أعلم',0,-280,a*p2*clamp((t-M[7])/0.4)*(1-clamp((t-M[8])/0.6)),44);lbl('تحيّات محدّثكم',0,-260,a*p2*clamp((t-M[8])/0.5),36);
+    ctx.save();ctx.globalAlpha=a*p2*clamp((t-M[9])/0.6);ctx.font=font(54,700,'Amiri');ctx.fillStyle=C.gold2;ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';ctx.shadowColor=`rgba(${PEACH},.6)`;ctx.shadowBlur=18;ctx.fillText('الشيخ محمد بن مفلح المطيري',0,-20);ctx.font=font(34,700,'Amiri');ctx.fillText('– رحمه الله –',0,40);ctx.restore();
+    // والسلام عليكم: موجات سلامٍ هادئة، وفجرٌ يطلع
+    const sl=clamp((t-M[10])/0.6);if(sl>0){pulses(0,-20,M[10],t,200,160,a*p2,4);const hg=ctx.createRadialGradient(0,420,0,0,420,620);hg.addColorStop(0,`rgba(255,214,170,${0.55*a*sl})`);hg.addColorStop(1,'rgba(255,214,170,0)');ctx.fillStyle=hg;ctx.beginPath();ctx.arc(0,420,620,0,7);ctx.fill();lbl('والسلام عليكم ورحمة الله وبركاته',0,240,a*sl,38)}}
+};
