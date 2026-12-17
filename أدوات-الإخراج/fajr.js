@@ -1224,3 +1224,64 @@ CUES.fawaid=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt;
       ctx.save();ctx.globalAlpha=a*v;ctx.fillStyle=mix('#5A5F78','#FFF1DC',u);ctx.beginPath();ctx.arc(x,y-14,6,0,7);ctx.fill();ctx.restore()}lbl('لغير المسلمين',-200,240,a*v*gm,34)}}
   // لعلّ في هذا القدر كفاية: الصفّ كله يضيء
 };
+
+/* ===== المقطع ١٦ — نسخة أحلى وأحيى: كل فائدة مشهدٌ حيّ، ثم ينكمش المشهد ويطير ليصير نجمةً في صفّ الفوائد ===== */
+const GEM16=(()=>{const V=[[0,-130],[110,-45],[66,120],[-66,120],[-110,-45]];const pts=[];for(let i=0;i<260;i++){const e=i%5,f=rnd(i+700);const [x0,y0]=V[e],[x1,y1]=V[(e+1)%5];pts.push([lerp(x0,x1,f),lerp(y0,y1,f)])}return pts})();
+CUES.fawaid2=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt;
+  const S=[0,2,5,8,11,16,19,23,26];const RY=430,RX=i=>lerp(350,-350,i/7);
+  // الصفّ
+  for(let i=0;i<8;i++){const arr=M[S[i+1]]-0.1;const k=settle(clamp((t-arr)/0.5));if(k<=0)continue;const fin=clamp((t-M[26])/0.8);ctx.save();ctx.translate(RX(i),RY);ctx.rotate(t*0.4);ctx.globalAlpha=a*clamp(k);star8(26*k,16*k);ctx.strokeStyle=C.gold2;ctx.lineWidth=2.4;ctx.stroke();ctx.globalAlpha=a*clamp(k)*(0.35+0.45*fin);ctx.fillStyle=C.gold2;ctx.fill();ctx.restore();
+    ctx.save();ctx.globalAlpha=a*clamp(k);ctx.font=font(22,700);ctx.fillStyle='#1B2238';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(AR(i+1),RX(i),RY+1);ctx.restore();if(t-arr<0.6)pulses(RX(i),RY,arr,t,20,60,a,2);if(fin>0)halo(RX(i),RY,70,a*fin*0.5)}
+  if(t>M[26]){const f=clamp((t-M[26])/1.2);ctx.save();ctx.globalAlpha=a*f*0.8;ctx.strokeStyle=C.gold2;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(RX(0),RY);ctx.lineTo(lerp(RX(0),RX(7),f),RY);ctx.stroke();ctx.restore()}
+  // مُغلِّف المشهد: دخولٌ بتكبير، وخروجٌ بانكماشٍ وطيرانٍ إلى مكانه في الصفّ
+  const scene=(i,draw)=>{const s0=M[S[i]]-0.35,s1=M[S[i+1]]-0.1;if(t<s0||t>s1+0.05)return;const inK=settle(clamp((t-s0)/0.6)),out=ease(clamp((t-(s1-0.55))/0.55));
+    const x=lerp(0,RX(i),out),y=lerp(0,RY,out),sc=lerp(1,0.12,out)*Math.min(1,inK*0.2+0.8);ctx.save();ctx.translate(x,y);ctx.scale(sc,sc);draw(a*clamp(inK)*(1-out*0.3));ctx.restore();
+    if(out>0&&out<1)for(let q=0;q<6;q++){const f=clamp(out-q*0.06);glowDot(lerp(0,RX(i),f),lerp(0,RY,f),3,a*0.6*(1-out))}};
+  // ١) حُسن الخلق: جوهرةٌ تتكوّن من ذرّات، ثم يمرّ عليها لمعان، وذرّاتٌ تدور حولها
+  scene(0,al=>{const k=ease(clamp((t-M[0]+0.3)/1.0));GEM16.forEach(([x,y],i)=>{const sx=(rnd(i+11)-0.5)*900,sy=(rnd(i+21)-0.5)*600;ctx.globalAlpha=al*(0.4+0.6*k);ctx.fillStyle=k>0.98?C.gold2:'#FFF1DC';ctx.beginPath();ctx.arc(lerp(sx,x,k),lerp(sy,y,k),2.2,0,7);ctx.fill()});ctx.globalAlpha=1;
+    if(k>0.98){ctx.save();ctx.globalAlpha=al;ctx.fillStyle='rgba(247,207,166,.16)';ctx.strokeStyle=C.gold2;ctx.lineWidth=2;ctx.beginPath();[[0,-130],[110,-45],[66,120],[-66,120],[-110,-45]].forEach(([x,y],j)=>j?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill();
+      ctx.beginPath();ctx.moveTo(-110,-45);ctx.lineTo(110,-45);ctx.moveTo(0,-130);ctx.lineTo(-34,-45);ctx.lineTo(0,120);ctx.lineTo(34,-45);ctx.lineTo(0,-130);ctx.stroke();ctx.restore()}
+    const sh=clamp((t-M[1])/1.0);if(sh>0&&sh<1){ctx.save();ctx.globalCompositeOperation='lighter';halo(lerp(-150,150,sh),lerp(-80,60,sh),80,al*0.9);ctx.restore()}
+    for(let j=0;j<10;j++){const an=t*0.9+j*0.628;glowDot(Math.cos(an)*190,Math.sin(an)*70,2.5,al*clamp((t-M[1])/0.5))}lbl('حُسن الخُلُق',0,200,al*clamp((t-M[1])/0.4),50)});
+  // ٢) كمال الإيمان وحسن الإسلام: قطع زخرفة تتعاشق نجمةً، ثم تكتمل حولها دائرة
+  scene(1,al=>{const k=clamp((t-M[2]+0.2)/1.4);for(let j=0;j<8;j++){const f=eout(clamp(k*1.3-j*0.05));const rot=j*Math.PI/4;girihPiece(Math.sin(rot)*(1-f)*360,-Math.cos(rot)*(1-f)*360,rot+(1-f)*2,0.9,al*clamp(f*2),C.gold2)}
+    const r=ease(clamp((t-M[3])/1.2));ctx.save();ctx.globalAlpha=al;ctx.strokeStyle=C.gold2;ctx.lineWidth=5;ctx.lineCap='round';ctx.shadowColor='rgba(255,226,188,.9)';ctx.shadowBlur=18;ctx.beginPath();ctx.arc(0,0,175,-Math.PI/2,-Math.PI/2+Math.PI*2*r);ctx.stroke();ctx.restore();
+    if(r>=1)pulses(0,0,M[3]+1.2,t,175,100,al,3);lbl('كمال الإيمان',0,-230,al*clamp((t-M[3])/0.4),46);lbl('وحُسن الإسلام',0,230,al*clamp((t-M[4])/0.4),42)});
+  // ٣) سعة الصدر: موجاتٌ تتّسع وتيارُ خطوطٍ ينساب إلى الخارج — وحسن الظن بالله: عمودٌ من نورٍ يصعد
+  scene(2,al=>{const w=clamp((t-M[6]+0.3)/0.4);for(let j=0;j<5;j++){const l=((t-M[6])*0.35+j/5)%1;if(t<M[6])continue;ctx.save();ctx.globalAlpha=al*w*(1-l)*0.8;ctx.strokeStyle=C.gold2;ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(0,40,60+l*400,30+l*170,0,0,7);ctx.stroke();ctx.restore()}
+    for(let j=0;j<40;j++){const an=rnd(j)*6.28,f=((t-M[6])*0.4+rnd(j+3))%1;if(t<M[6])continue;const r1=60+f*380;ctx.globalAlpha=al*w*Math.sin(f*Math.PI)*0.7;ctx.strokeStyle='#E9C3A0';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(Math.cos(an)*r1,40+Math.sin(an)*r1*0.42);ctx.lineTo(Math.cos(an)*(r1+30),40+Math.sin(an)*(r1+30)*0.42);ctx.stroke()}ctx.globalAlpha=1;
+    lbl('سعة الصدر',0,40,al*clamp((t-M[6])/0.4),52);const z=clamp((t-M[7])/0.6);if(z>0){const g=ctx.createLinearGradient(0,-300,0,0);g.addColorStop(0,'rgba(255,236,206,0)');g.addColorStop(1,`rgba(255,236,206,${0.6*al*z})`);ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-40,0);ctx.lineTo(-14,-300);ctx.lineTo(14,-300);ctx.lineTo(40,0);ctx.closePath();ctx.fill();
+      for(let j=0;j<8;j++){const f=((t-M[7])*0.7+j/8)%1;glowDot((rnd(j)-0.5)*40,-f*300,3,al*z*Math.sin(f*Math.PI))}lbl('وحُسن الظنّ بالله',0,-330,al*z,42)}});
+  // ٤) يثمر محبة الله ثم محبة الناس: شجرةٌ تنمو بأغصانها وتُثمر، ثم يقبل الناس إليها
+  scene(3,al=>{const gw=ease(clamp((t-M[9]+0.2)/1.8));ctx.save();ctx.globalAlpha=al;ctx.strokeStyle=C.gold;ctx.lineCap='round';
+      const branch=(x,y,an,len,d)=>{if(d>4)return;const k=clamp(gw*5-d);if(k<=0)return;const x2=x+Math.sin(an)*len*k,y2=y-Math.cos(an)*len*k;ctx.lineWidth=7-d*1.3;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke();if(k>=1){branch(x2,y2,an-0.45,len*0.72,d+1);branch(x2,y2,an+0.42,len*0.7,d+1)}};
+      branch(0,190,0,120,0);ctx.restore();
+    const fr=clamp((t-M[9]-1.3)/0.6);const FR=[[-120,-120],[110,-110],[-40,-190],[60,-170],[-170,-40],[160,-30],[0,-120]];FR.forEach(([x,y],j)=>{const k=settle(clamp(fr*2-j*0.15));if(k<=0)return;halo(x,y,34,al*0.6*clamp(k));ctx.save();ctx.globalAlpha=al*clamp(k);ctx.fillStyle=C.gold2;ctx.beginPath();ctx.arc(x,y,12*k,0,7);ctx.fill();ctx.restore()});
+    lbl('يُثمر محبّة الله',0,-260,al*fr,46);const pk=ease(clamp((t-M[10])/1.2));if(pk>0){for(let j=0;j<14;j++){const an=Math.PI*0.05+j*Math.PI*0.9/13;glowDot(Math.cos(an)*lerp(560,240,pk)*(j%2?1:-1)*(j%2?1:1),210+Math.sin(an)*20-pk*10,5,al*pk)}lbl('ثم محبّة الناس',0,270,al*pk,40)}});
+  // ٥) أمانٌ من الفتن: شظايا داكنةٌ تنقضّ وتتحطّم على قبّة نور — وعاصمٌ من الزلل: نقطةٌ تنزلق فيمسكها خيطُ نور
+  scene(4,al=>{const dk=eout(clamp((t-M[12]+0.3)/0.8));glowDot(0,90,10,al);ctx.save();ctx.globalAlpha=al*dk;ctx.strokeStyle=C.gold2;ctx.lineWidth=4;ctx.shadowColor='rgba(255,226,188,.9)';ctx.shadowBlur=18;ctx.beginPath();ctx.arc(0,110,230,Math.PI,0);ctx.stroke();ctx.restore();lbl('أمان',0,-160,al*dk,52);
+    for(let j=0;j<10;j++){const st=M[13]+j*0.28;const f=(t-st)/0.6;if(f<0||t>M[14]+0.6)continue;const an=-Math.PI*0.1-j*0.33;const R=lerp(560,232,Math.min(1,f));if(f<1)shardPoly(Math.cos(an)*R,110+Math.sin(an)*R,12,f*8+j,al,'#9B5B4E');else{const l=f-1;ringAt(Math.cos(an)*232,110+Math.sin(an)*232,6+l*60,al*clamp(1-l/0.6),2,'#FFE9CC');for(let q=0;q<5;q++){glowDot(Math.cos(an)*(232+l*80)+(rnd(q+j)-0.5)*40,110+Math.sin(an)*(232+l*80),2,al*clamp(1-l/0.8))}}}
+    if(t>M[13])lbl('من الفتن',-280,-90,al*clamp((t-M[13])/0.4)*(1-clamp((t-M[14])/0.5)),36,'#E9A27F');
+    const zz=clamp((t-M[14])/0.5);if(zz>0){ctx.save();ctx.globalAlpha=al*zz;ctx.strokeStyle=C.gold;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-330,300);ctx.lineTo(330,300);ctx.stroke();ctx.fillStyle='rgba(140,180,210,.4)';ctx.beginPath();ctx.ellipse(40,304,70,10,0,0,7);ctx.fill();ctx.restore();
+      const f=clamp((t-M[14])/2.0),x=lerp(-300,300,f);const onIce=Math.abs(x-40)<70;const slip=onIce?Math.sin((x-40+70)/140*Math.PI):0;const y=300-10+slip*28;glowDot(x+slip*10,y,7,al*zz);
+      if(onIce&&t>M[15]-0.6){ctx.save();ctx.globalAlpha=al*slip;ctx.strokeStyle=C.gold2;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+slip*10,y);ctx.lineTo(x,y-160);ctx.stroke();ctx.restore()}
+      if(t>M[15])lbl('وعاصمٌ من الزلل',0,370,al*clamp((t-M[15])/0.4),38)}});
+  // ٦) كمال النفس وشرفها: نجمةٌ تصعد بذيلٍ من نور، وتدور حولها ذرّات
+  scene(5,al=>{const up=ease(clamp((t-M[18]-0.1)/1.2));const y=lerp(160,-140,up);for(let j=1;j<=8;j++){const yy=lerp(160,-140,ease(clamp((t-M[18]-0.1-j*0.05)/1.2)));glowDot(0,yy,6-j*0.6,al*0.5*(1-j/9))}
+    halo(0,y,170,al*(0.3+0.4*up));ctx.save();ctx.translate(0,y);ctx.rotate(t*0.6);ctx.globalAlpha=al;star8(62,38);ctx.strokeStyle=C.gold2;ctx.lineWidth=3;ctx.stroke();ctx.globalAlpha=al*0.35;ctx.fillStyle=C.gold2;ctx.fill();ctx.restore();
+    for(let j=0;j<12;j++){const an=t*1.2+j*0.52;glowDot(Math.cos(an)*110,y+Math.sin(an)*40,2.4,al*up)}lbl('كمال النفس',0,260,al*clamp((t-M[17])/0.4),46);lbl('وشرفها',0,-260,al*up,46)});
+  // ٧) المجتمع والنشء الصالح لحياة أفضل: نقاطٌ مبعثرةٌ تنتظم بذيول، وتتصل، ونقاطٌ صغيرةٌ تكبر، وأفقٌ يضيء
+  scene(6,al=>{const ord=ease(clamp((t-M[20]-0.1)/1.3));for(let j=0;j<18;j++){const col=j%6,row=Math.floor(j/6);const tx=(col-2.5)*100,ty=(row-1)*90-20;const sx=(rnd(j)-0.5)*900,sy=(rnd(j+5)-0.5)*500;
+      for(let q=1;q<=4;q++){const o=ease(clamp((t-M[20]-0.1-q*0.04)/1.3));glowDot(lerp(sx,tx,o),lerp(sy,ty,o),5-q,al*0.3*(1-q/5)*(ord<1?1:0))}glowDot(lerp(sx,tx,ord),lerp(sy,ty,ord),6,al)}
+    if(ord>0.95){const lk=clamp((t-M[20]-1.4)/0.8);for(let j=0;j<18;j++){const col=j%6,row=Math.floor(j/6);ctx.save();ctx.globalAlpha=al*0.6*lk;ctx.strokeStyle=C.gold;ctx.lineWidth=1.4;ctx.beginPath();if(col<5){ctx.moveTo((col-2.5)*100,(row-1)*90-20);ctx.lineTo((col-1.5)*100,(row-1)*90-20)}if(row<2){ctx.moveTo((col-2.5)*100,(row-1)*90-20);ctx.lineTo((col-2.5)*100,row*90-20)}ctx.stroke();ctx.restore()}}
+    const ns=clamp((t-M[21])/0.9);for(let j=0;j<6;j++){const g=ease(clamp(ns*1.5-j*0.08));glowDot((j-2.5)*100,170,2+5*g,al*ns)}lbl('المجتمع',0,-180,al*ord,46);if(ns>0)lbl('والنشء الصالح',0,240,al*ns,40);
+    const bf=clamp((t-M[22])/0.8);if(bf>0){const hg=ctx.createRadialGradient(0,340,0,0,340,520);hg.addColorStop(0,`rgba(255,214,170,${0.55*al*bf})`);hg.addColorStop(1,'rgba(255,214,170,0)');ctx.fillStyle=hg;ctx.beginPath();ctx.arc(0,340,520,0,7);ctx.fill();lbl('لحياةٍ أفضل',0,-240,al*bf,40)}});
+  // ٨) طريق نورٍ وهداية: نقاطٌ حائرةٌ في الظلمة، ويرتسم طريقٌ من نورٍ يسري فيه ضوء، فتسلكه وتضيء
+  scene(7,al=>{const dk=clamp((t-M[23]+0.3)/0.6);ctx.save();const g0=ctx.createRadialGradient(-220,120,0,-220,120,330);g0.addColorStop(0,`rgba(8,12,24,${0.55*al*dk})`);g0.addColorStop(1,'rgba(8,12,24,0)');ctx.fillStyle=g0;ctx.beginPath();ctx.arc(-220,120,330,0,7);ctx.fill();ctx.restore();
+    const pk=ease(clamp((t-M[24]+0.4)/1.1));const P=u=>[lerp(-420,400,u),Math.pow(1-u,2)*170+2*(1-u)*u*60+u*u*-150];
+    ctx.save();ctx.globalAlpha=al;ctx.strokeStyle=C.gold2;ctx.lineWidth=7;ctx.lineCap='round';ctx.shadowColor='rgba(255,226,188,.9)';ctx.shadowBlur=16;ctx.beginPath();for(let j=0;j<=40;j++){const u=j/40*pk,[x,y]=P(u);j?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();ctx.restore();
+    for(let j=0;j<6;j++){const u=((t-M[24])*0.35+j/6)%1;if(u>pk)continue;const [x,y]=P(u);glowDot(x,y-2,3,al*Math.sin(u*Math.PI))}halo(400,-150,170,al*pk*0.7);lbl('طريق نورٍ وهداية',40,-260,al*pk,46);
+    for(let j=0;j<7;j++){const wander=[-240+Math.sin(t*1.3+j*2)*80,120+Math.cos(t*1.1+j)*60];const f=ease(clamp((t-M[25]-j*0.18)/2.2));const [px,py]=P(f);const x=f>0?lerp(wander[0],px,clamp(f*3)):wander[0],y=f>0?lerp(wander[1],py-16,clamp(f*3)):wander[1];
+      const x2=f>0.33?px:x,y2=f>0.33?py-16:y;ctx.save();ctx.globalAlpha=al;ctx.fillStyle=mix('#5A5F78','#FFF1DC',f);ctx.beginPath();ctx.arc(x2,y2,7,0,7);ctx.fill();ctx.restore();if(f>0.8)halo(x2,y2,30,al*0.5)}
+    if(t>M[25])lbl('لغير المسلمين',-230,300,al*clamp((t-M[25])/0.4),38)});
+};
