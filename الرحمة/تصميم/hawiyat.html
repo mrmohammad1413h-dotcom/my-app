@@ -1,0 +1,102 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Amiri;font-weight:400;src:url(../../أدوات-الإخراج/node_modules/@fontsource/amiri/files/amiri-arabic-400-normal.woff2)}
+@font-face{font-family:Amiri;font-weight:700;src:url(../../أدوات-الإخراج/node_modules/@fontsource/amiri/files/amiri-arabic-700-normal.woff2)}
+@font-face{font-family:AQ;src:url(../../أدوات-الإخراج/node_modules/@fontsource/amiri-quran/files/amiri-quran-arabic-400-normal.woff2)}
+@font-face{font-family:Messiri;font-weight:700;src:url(../../أدوات-الإخراج/node_modules/@fontsource/el-messiri/files/el-messiri-arabic-700-normal.woff2)}
+@font-face{font-family:Ruqaa;font-weight:700;src:url(../../أدوات-الإخراج/node_modules/@fontsource/aref-ruqaa/files/aref-ruqaa-arabic-700-normal.woff2)}
+@font-face{font-family:Kufi;font-weight:700;src:url(../../أدوات-الإخراج/node_modules/@fontsource/reem-kufi/files/reem-kufi-arabic-700-normal.woff2)}
+body{margin:0;background:#111}canvas{display:block}
+</style></head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W=1080,H=1920,c=document.getElementById('c'),x=c.getContext('2d');
+const AYAH='وَمَاۤ أَرۡسَلۡنَٰكَ إِلَّا رَحۡمَةࣰ لِّلۡعَٰلَمِینَ';
+const NAME='الشيخ محمد بن مفلح المطيري – رحمه الله –';
+let seed=7;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
+function rr(x0,y0,w,h,r){x.beginPath();x.roundRect(x0,y0,w,h,r)}
+function star(cx,cy,r,n,inner){x.beginPath();for(let i=0;i<n*2;i++){const a=i*Math.PI/n-Math.PI/2,rad=i%2?r*inner:r;x.lineTo(cx+rad*Math.cos(a),cy+rad*Math.sin(a))}x.closePath()}
+function arch(cx,top,w,h){const l=cx-w/2,r=cx+w/2,sp=top+w*0.45;x.beginPath();x.moveTo(l,top+h);x.lineTo(l,sp);
+ x.quadraticCurveTo(l,top+w*0.12,cx,top);x.quadraticCurveTo(r,top+w*0.12,r,sp);x.lineTo(r,top+h);x.closePath()}
+function text(t,f,col,y,al='center',xx=W/2){x.font=f;x.fillStyle=col;x.textAlign=al;x.direction='rtl';x.fillText(t,xx,y)}
+function caption(words,key,col,kcol,glow,y){ // words right-to-left
+ x.font='700 64px Messiri';x.direction='rtl';const sp=22;
+ const ws=words.map(w=>{x.font=(w===key?'700 92px Messiri':'700 64px Messiri');return x.measureText(w).width});
+ let tot=ws.reduce((a,b)=>a+b,0)+sp*(words.length-1),cx=W/2+tot/2;
+ words.forEach((w,i)=>{x.font=(w===key?'700 92px Messiri':'700 64px Messiri');x.textAlign='right';
+  if(w===key){x.save();x.shadowColor=glow;x.shadowBlur=40;x.fillStyle=kcol;x.fillText(w,cx,y);x.restore()}
+  else{x.fillStyle=col;x.fillText(w,cx,y)}cx-=ws[i]+sp})}
+function progress(col,bg){x.fillStyle=bg;x.fillRect(80,1840,920,6);x.fillStyle=col;x.fillRect(80+920*0.62,1840,920*0.38,6)}
+
+const D={
+raqq(){ // رقّ وحبر: فاتح
+ const g=x.createRadialGradient(540,900,100,540,960,1200);g.addColorStop(0,'#F7EEDA');g.addColorStop(1,'#E2CFA6');x.fillStyle=g;x.fillRect(0,0,W,H);
+ for(let i=0;i<2500;i++){x.fillStyle=`rgba(120,80,30,${R()*0.05})`;x.fillRect(R()*W,R()*H,2+R()*3,2+R()*3)}
+ x.strokeStyle='rgba(122,31,43,.55)';x.lineWidth=3;rr(40,40,1000,1840,28);x.stroke();x.lineWidth=1.2;rr(56,56,968,1808,20);x.stroke();
+ for(const [a,b] of [[40,40],[1040,40],[40,1880],[1040,1880]]){x.fillStyle='rgba(122,31,43,.7)';star(a,b,22,8,.55);x.fill()}
+ text(NAME,'700 40px Amiri','rgba(43,33,24,.75)',118);
+ // cartouche
+ x.save();x.fillStyle='rgba(255,250,238,.7)';arch(540,330,860,620);x.fill();x.strokeStyle='#2B2118';x.lineWidth=4;x.stroke();x.lineWidth=1.5;x.strokeStyle='#7A1F2B';arch(540,352,820,580);x.stroke();x.restore();
+ text(AYAH,'64px AQ','#2B2118',690);text('سورة الأنبياء — الآية ١٠٧','700 36px Amiri','#7A1F2B',820);
+ // ink rings spreading
+ for(let i=0;i<6;i++){x.strokeStyle=`rgba(122,31,43,${.55-i*.08})`;x.lineWidth=6-i*.7;x.beginPath();x.ellipse(540,1230,60+i*70,24+i*26,0,0,7);x.stroke()}
+ x.fillStyle='#7A1F2B';x.beginPath();x.arc(540,1230,26,0,7);x.fill();
+ caption(['وسعت','الرحمة','كل','شيء'],'الرحمة','#2B2118','#7A1F2B','rgba(122,31,43,.35)',1560);
+ progress('#7A1F2B','rgba(43,33,24,.12)');
+ x.font='700 30px Amiri';x.fillStyle='rgba(43,33,24,.5)';x.textAlign='center';x.fillText('ورق رقّي فاتح، حبر بني، ولون عنّابي',540,1760);
+},
+ghasaq(){ // غسق
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#160F2A');g.addColorStop(.55,'#3B2350');g.addColorStop(.85,'#9C5A73');g.addColorStop(1,'#D9967E');x.fillStyle=g;x.fillRect(0,0,W,H);
+ for(let i=0;i<160;i++){const y=R()*1000;x.fillStyle=`rgba(255,240,250,${(1-y/1000)*R()*.8})`;x.beginPath();x.arc(R()*W,y,R()*2.2,0,7);x.fill()}
+ // hilal
+ x.save();x.beginPath();x.arc(820,230,60,0,7);x.arc(845,215,54,0,7,true);x.fillStyle='rgba(240,232,250,.9)';x.fill('evenodd');x.restore();
+ // silhouette domes horizon
+ x.fillStyle='rgba(22,15,42,.85)';x.beginPath();x.moveTo(0,1920);x.lineTo(0,1700);
+ [[180,1700,110],[540,1660,170],[900,1700,110]].forEach(([cx,b,r])=>{x.lineTo(cx-r,b);x.arc(cx,b,r,Math.PI,0);});x.lineTo(1080,1700);x.lineTo(1080,1920);x.fill();
+ x.fillRect(330,1480,18,240);x.fillRect(732,1480,18,240);x.beginPath();x.arc(339,1480,16,Math.PI,0);x.arc(741,1480,16,Math.PI,0);x.fill();
+ text(NAME,'700 40px Amiri','rgba(232,228,240,.8)',118);
+ x.save();x.shadowColor='rgba(230,200,255,.5)';x.shadowBlur=30;x.strokeStyle='#E8E4F0';x.lineWidth=3;rr(110,420,860,400,200);x.stroke();x.restore();
+ x.strokeStyle='rgba(232,228,240,.4)';x.lineWidth=1.5;rr(130,440,820,360,180);x.stroke();
+ text(AYAH,'64px AQ','#F6F2FF',640);text('سورة الأنبياء — الآية ١٠٧','700 36px Amiri','#D8B8E0',740);
+ for(let i=0;i<5;i++){x.strokeStyle=`rgba(255,220,235,${.5-i*.09})`;x.lineWidth=3;x.beginPath();x.arc(540,1110,50+i*55,0,7);x.stroke()}
+ const rg=x.createRadialGradient(540,1110,0,540,1110,60);rg.addColorStop(0,'#fff');rg.addColorStop(1,'rgba(255,200,220,0)');x.fillStyle=rg;x.beginPath();x.arc(540,1110,60,0,7);x.fill();
+ caption(['وسعت','الرحمة','كل','شيء'],'الرحمة','#F3EEF8','#FFD9E4','rgba(255,170,200,.8)',1400);
+ progress('#E8E4F0','rgba(255,255,255,.15)');
+ x.font='700 30px Amiri';x.fillStyle='rgba(255,255,255,.6)';x.textAlign='center';x.fillText('سماء الغروب: كحلي بنفسجي إلى وردي، وفضّي',540,1790);
+},
+rukham(){ // رخام
+ x.fillStyle='#F5F3EE';x.fillRect(0,0,W,H);
+ x.strokeStyle='rgba(120,120,130,.13)';for(let i=0;i<22;i++){x.lineWidth=.6+R()*2;x.beginPath();let px=R()*W,py=R()*H;x.moveTo(px,py);for(let k=0;k<8;k++){px+=(R()-.3)*220;py+=(R()-.5)*160;x.lineTo(px,py)}x.stroke()}
+ // girih band top & bottom
+ for(const yy of [200,1720]){for(let i=0;i<9;i++){x.strokeStyle='rgba(176,141,74,.8)';x.lineWidth=2;star(60+i*120,yy,46,8,.6);x.stroke();x.strokeStyle='rgba(15,92,74,.5)';x.lineWidth=1.2;star(60+i*120,yy,28,8,.6);x.stroke()}}
+ text(NAME,'700 40px Amiri','rgba(15,92,74,.85)',108);
+ // octagon frame
+ x.save();x.translate(540,640);x.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4+Math.PI/8;x.lineTo(Math.cos(a)*440*1.08,Math.sin(a)*300*1.08)}x.closePath();
+ x.fillStyle='rgba(255,255,255,.85)';x.fill();x.strokeStyle='#B08D4A';x.lineWidth=4;x.stroke();
+ x.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4+Math.PI/8;x.lineTo(Math.cos(a)*440,Math.sin(a)*300)}x.closePath();x.strokeStyle='#0F5C4A';x.lineWidth=2;x.stroke();x.restore();
+ text(AYAH,'64px AQ','#0E2E26',650);text('سورة الأنبياء — الآية ١٠٧','700 36px Amiri','#B08D4A',760);
+ // interlocking star bloom
+ x.save();x.translate(540,1170);for(let i=0;i<3;i++){x.rotate(Math.PI/12);x.strokeStyle=i%2?'#0F5C4A':'#B08D4A';x.lineWidth=3;star(0,0,170-i*35,8,.62);x.stroke()}
+ x.fillStyle='#0F5C4A';star(0,0,40,8,.55);x.fill();x.restore();
+ caption(['وسعت','الرحمة','كل','شيء'],'الرحمة','#1C2B27','#0F5C4A','rgba(176,141,74,.5)',1500);
+ progress('#0F5C4A','rgba(15,92,74,.12)');
+ x.font='700 30px Amiri';x.fillStyle='rgba(28,43,39,.55)';x.textAlign='center';x.fillText('رخام أبيض، زخرفة ذهبية، ولون زمردي داكن للنص',540,1620);
+},
+nuhas(){ // نحاس ومشربية
+ const g=x.createRadialGradient(540,800,80,540,900,1300);g.addColorStop(0,'#16304F');g.addColorStop(1,'#060E1B');x.fillStyle=g;x.fillRect(0,0,W,H);
+ // mashrabiya lattice
+ x.strokeStyle='rgba(194,124,78,.14)';x.lineWidth=2;for(let yy=0;yy<H+80;yy+=80)for(let xx=(yy/80%2)*40;xx<W+80;xx+=80){x.beginPath();x.arc(xx,yy,30,0,7);x.stroke();x.beginPath();x.moveTo(xx-40,yy);x.lineTo(xx+40,yy);x.moveTo(xx,yy-40);x.lineTo(xx,yy+40);x.stroke()}
+ const v=x.createRadialGradient(540,700,200,540,800,900);v.addColorStop(0,'rgba(6,14,27,.85)');v.addColorStop(1,'rgba(6,14,27,0)');x.fillStyle=v;x.fillRect(0,0,W,H);
+ text(NAME,'700 40px Amiri','rgba(224,164,120,.85)',118);
+ // window with copper frame
+ x.save();arch(540,300,840,640);x.fillStyle='rgba(10,24,42,.9)';x.fill();x.shadowColor='rgba(224,150,90,.6)';x.shadowBlur=25;x.strokeStyle='#C27C4E';x.lineWidth=5;x.stroke();x.restore();
+ x.strokeStyle='rgba(194,124,78,.5)';x.lineWidth=1.5;arch(540,326,800,600);x.stroke();
+ text(AYAH,'64px AQ','#F7E6D6',700);text('سورة الأنبياء — الآية ١٠٧','700 36px Amiri','#E0A478',810);
+ // lantern-free: copper rays from a point of light
+ for(let i=0;i<24;i++){const a=i*Math.PI/12;x.strokeStyle='rgba(224,164,120,.35)';x.lineWidth=2;x.beginPath();x.moveTo(540+Math.cos(a)*50,1200+Math.sin(a)*50);x.lineTo(540+Math.cos(a)*(150+(i%2)*60),1200+Math.sin(a)*(150+(i%2)*60));x.stroke()}
+ const rg=x.createRadialGradient(540,1200,0,540,1200,70);rg.addColorStop(0,'#FFE7CC');rg.addColorStop(1,'rgba(224,150,90,0)');x.fillStyle=rg;x.beginPath();x.arc(540,1200,70,0,7);x.fill();
+ caption(['وسعت','الرحمة','كل','شيء'],'الرحمة','#F3E3D3','#F2B27F','rgba(240,150,80,.7)',1520);
+ progress('#C27C4E','rgba(255,255,255,.1)');
+ x.font='700 30px Amiri';x.fillStyle='rgba(243,227,211,.55)';x.textAlign='center';x.fillText('كحلي عميق، مشربية، وإطار نحاسي',540,1760);
+}};
+window.draw=async k=>{await document.fonts.load('64px AQ');await document.fonts.load('700 40px Amiri');await document.fonts.load('700 64px Messiri');seed=7;x.clearRect(0,0,W,H);D[k]()};
+</script></body></html>
