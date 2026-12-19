@@ -1,0 +1,46 @@
+/* محرّك المجسّمات (three.js) لهوية «الرق والحبر»: كلمات بخط الرقعة الحقيقي تُبثق مجسّمة بحافة مشطوفة،
+   وتلقي ظلها على الورق. المشهد يُرسم في كانفس WebGL جانبي، ثم يُلصق في الإطار بـ ctx.drawImage. */
+import * as THREE from 'three';
+import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const SZ = 1080;
+const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+R.setPixelRatio(1); R.setSize(SZ, SZ, false); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap;
+R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.NoToneMapping;
+const S = new THREE.Scene();
+S.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), 0.04).texture; S.environmentIntensity = 0.12;
+const cam = new THREE.PerspectiveCamera(32, 1, 0.1, 100); cam.position.set(0, 0, 7); cam.lookAt(0, 0, 0);
+S.add(new THREE.HemisphereLight(0xfff6e8, 0x8a6a45, 0.6));
+const sun = new THREE.DirectionalLight(0xfff4e6, 2.0); sun.position.set(-3, 5, 6); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 0.5, far: 30 }); sun.shadow.radius = 6; sun.shadow.bias = -0.0005;
+S.add(sun);
+// الورق: مستوى لا يُرى، يلتقط الظل فقط
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ color: 0x5a3a22, opacity: 0.22 }));
+floor.receiveShadow = true; floor.position.z = -0.6; S.add(floor);
+let WORDS = {}; const OBJ = {};
+function build(text, o = {}) {
+  const d = WORDS[text]; if (!d) throw new Error('3D word missing: ' + text);
+  const k = (o.height ?? 1) / d.upem;
+  const sp = new SVGLoader().parse(`<svg><path d="${d.d}"/></svg>`).paths[0]; sp.userData.style.fillRule = 'nonzero';
+  const depth = (o.depth ?? 0.24) / k, bev = (o.bevel ?? 0.03) / k;
+  const geo = new THREE.ExtrudeGeometry(sp.toShapes(true), { depth, bevelEnabled: true, bevelThickness: bev, bevelSize: bev * 0.8, bevelSegments: 5, curveSegments: 12 });
+  geo.scale(k, k, k); geo.computeBoundingBox();
+  const c = geo.boundingBox.getCenter(new THREE.Vector3()); geo.translate(-c.x, -c.y, -c.z); geo.computeVertexNormals();
+  const face = new THREE.MeshStandardMaterial({ color: o.face ?? 0x9C3D2E, roughness: 0.6, metalness: 0, envMapIntensity: 0.15, transparent: true });
+  const side = new THREE.MeshStandardMaterial({ color: o.side ?? 0x5E1C12, roughness: 0.7, metalness: 0, envMapIntensity: 0.15, transparent: true });
+  const m = new THREE.Mesh(geo, [face, side]); m.castShadow = true;
+  const g = new THREE.Group(); g.add(m); g.visible = false; g.userData = { size: geo.boundingBox.getSize(new THREE.Vector3()), mats: [face, side] };
+  S.add(g); return g;
+}
+window.R3 = {
+  ready: (async () => { WORDS = await (await fetch(window.WORDS3D || 'words3d.json')).json(); return true })(),
+  obj(name, text, o) { return OBJ[name] || (OBJ[name] = build(text, o)) },
+  hideAll() { for (const k in OBJ) OBJ[k].visible = false },
+  // st: {x,y,z,rx,ry,rz,s,al}
+  set(name, st) { const g = OBJ[name]; g.visible = (st.al ?? 1) > 0.005; g.position.set(st.x || 0, st.y || 0, st.z || 0); g.rotation.set(st.rx || 0, st.ry || 0, st.rz || 0);
+    g.scale.setScalar(st.s ?? 1); for (const m of g.userData.mats) { m.opacity = st.al ?? 1 } },
+  cam(st = {}) { cam.position.set(st.x || 0, st.y || 0, st.z ?? 7); cam.lookAt(st.lx || 0, st.ly || 0, 0); },
+  shadow(op) { floor.material.opacity = op },
+  render() { R.render(S, cam); return R.domElement },
+  SZ, THREE
+};

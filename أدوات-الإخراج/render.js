@@ -6,7 +6,7 @@ const fps=+opt('--fps',30),stills=opt('--stills',null),out=opt('--out',path.join
 const root=__dirname;const page=opt('--page','clip.html');
 const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));
   fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);r.end();return}
-    const ct={'.html':'text/html','.woff2':'font/woff2','.woff':'font/woff','.js':'text/javascript'}[path.extname(f)]||'application/octet-stream';
+    const ct={'.html':'text/html','.woff2':'font/woff2','.woff':'font/woff','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.ttf':'font/ttf'}[path.extname(f)]||'application/octet-stream';
     r.writeHead(200,{'content-type':ct});r.end(b)})});
 (async()=>{
   await new Promise(r=>srv.listen(0,'127.0.0.1',r));const port=srv.address().port;
