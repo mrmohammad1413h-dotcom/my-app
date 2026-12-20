@@ -32,7 +32,19 @@ function build(text, o = {}) {
   const g = new THREE.Group(); g.add(m); g.visible = false; g.userData = { size: geo.boundingBox.getSize(new THREE.Vector3()), mats: [face, side] };
   S.add(g); return g;
 }
+// منشور بوجوه مرسومة: draw(i, g, w, h) يرسم الوجه i على كانفس ثنائي الأبعاد
+function buildPrism(faces, draw, o = {}) {
+  const w = o.w ?? 3.4, h = o.h ?? 1.7, TW = 1024, TH = Math.round(1024 * h / w);
+  const tex = i => { const c = document.createElement('canvas'); c.width = TW; c.height = i === 4 ? TW : TH; draw(i, c.getContext('2d'), c.width, c.height);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t };
+  const plain = new THREE.MeshStandardMaterial({ color: o.edge ?? 0xE9DCC4, roughness: 0.8, transparent: true });
+  // ترتيب BoxGeometry: px nx py ny pz nz — الوجوه المرئية بالدوران حول y: pz(0) ثم px(1) ثم nz(2) ثم nx(3)؛ والعلوي py(4) مربّع
+  const M = [1, 3, 4, -1, 0, 2].map(k => k < 0 ? plain : (t => new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.2, roughness: 0.75, transparent: true }))(tex(k)));
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, w, 1, 1, 1), M); m.castShadow = true;
+  const g = new THREE.Group(); g.add(m); g.visible = false; g.userData = { mats: [...new Set(M)] }; S.add(g); return g;
+}
 window.R3 = {
+  prism(name, faces, draw, o) { return OBJ[name] || (OBJ[name] = buildPrism(faces, draw, o)) },
   ready: (async () => { WORDS = await (await fetch(window.WORDS3D || 'words3d.json')).json(); return true })(),
   obj(name, text, o) { return OBJ[name] || (OBJ[name] = build(text, o)) },
   hideAll() { for (const k in OBJ) OBJ[k].visible = false },
@@ -41,6 +53,7 @@ window.R3 = {
     g.scale.setScalar(st.s ?? 1); for (const m of g.userData.mats) { m.opacity = st.al ?? 1 } },
   cam(st = {}) { cam.position.set(st.x || 0, st.y || 0, st.z ?? 7); cam.lookAt(st.lx || 0, st.ly || 0, 0); },
   shadow(op) { floor.material.opacity = op },
+  sun(x = -3, y = 5, z = 6) { sun.position.set(x, y, z) },
   render() { R.render(S, cam); return R.domElement },
   SZ, THREE
 };

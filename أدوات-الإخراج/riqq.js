@@ -139,6 +139,53 @@ CUES.riqqaIhsan=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt;
   const k3=clamp((t-M[3])/0.5);if(k3>0){inkWord('للمرحوم',-260,95,46,RQ.line,a*eout(k3),'Naskh');
     for(let i=0;i<3;i++){const l=((t-M[3])*0.5+i/3)%1;ctx.save();ctx.globalAlpha=a*k3*0.4*(1-l);ctx.strokeStyle=RQ.key;ctx.lineWidth=1.6;ctx.beginPath();ctx.ellipse(-260,0,150+l*80,70+l*40,0,0,7);ctx.stroke();ctx.restore()}}};
 
+
+/* ================= إطار الآية بنسخة الورق =================
+   مستطيل مزدوج بالحبر البني، أركان حمراء، النص بخط المصحف بالحبر والكلمة المفتاحية بالأحمر،
+   وتحته «سورة … — الآية …» بالرقعة البنية */
+function ayah(t,s,s0,s1){
+  const fin=clamp((t-s0)/0.6),fout=s1<TL.dur?1-clamp((t-(s1-0.45))/0.45):1;const a=Math.min(fin,fout);if(a<=0)return;
+  const words=grpWords(s.g);const fs=s.fs||70,F=font(fs,400,'AmiriQuran'),maxW=s.maxW||780,lh=fs*1.9;
+  ctx.font=F;let nl=1,cw=0;for(const wd of words){if(wd.br){nl++;cw=0;continue}const ww=ctx.measureText(wd.w).width;if(cw&&cw+16+ww>maxW){nl++;cw=0}cw+=(cw?16:0)+ww}
+  const cy=s.cy||1260,w=900,h=nl*lh+110,x0=W/2-w/2,y0=cy-h/2;
+  const k=eout(clamp((t-s0)/1.0));
+  ctx.save();ctx.globalAlpha=a;
+  ctx.fillStyle='rgba(251,246,236,.82)';ctx.shadowColor='rgba(90,60,30,.18)';ctx.shadowBlur=26;ctx.shadowOffsetY=10;ctx.fillRect(x0,y0,w,h);ctx.shadowColor='transparent';
+  const per=2*(w+h);ctx.strokeStyle=RQ.ink;ctx.lineWidth=2.2;ctx.setLineDash([per*k,per]);ctx.strokeRect(x0,y0,w,h);
+  ctx.strokeStyle=RQ.key;ctx.lineWidth=1.1;ctx.globalAlpha=a*0.8;ctx.strokeRect(x0+14,y0+14,w-28,h-28);ctx.setLineDash([]);ctx.globalAlpha=a;
+  rqCorners(x0,y0,w,h,clamp((t-s0-0.4)/0.6));
+  // معيّن أحمر صغير وسط الحافة العليا
+  const hk=clamp((t-s0-0.5)/0.6);if(hk>0){ctx.save();ctx.globalAlpha=a*hk;ctx.fillStyle='#F6EFE3';ctx.fillRect(W/2-30,y0-6,60,12);ctx.fillStyle=RQ.key;ctx.translate(W/2,y0);ctx.rotate(Math.PI/4);const r=11*eout(hk);ctx.fillRect(-r,-r,2*r,2*r);ctx.restore()}
+  flowText(words,t,W/2,cy-(nl-1)*lh/2+6,maxW,lh,F,RQ.ink,RQ.key,null,true);
+  const last=grp(s.g).slice(-1)[0];const ks=clamp((t-last.t0-0.3)/0.5);
+  if(ks>0)inkWord(`سورة ${s.surah} — الآية ${AR(s.num)}`,W/2,y0+h+50,42,RQ.line,a*ks,'Ruqaa');
+  ctx.restore();
+}
+
+/* ================= المقطع ٠٢: منشور الإطلاقات الأربعة =================
+   منشور ورقي مجسّم: وجهه العلوي «إطلاقات الرحمة في القرآن»، ثم ينقلب للأمام،
+   وكل إطلاق وجه يدور إليه المنشور بنابض عند ذكره، وظله على الورق */
+const PRISM_FACES=[['الأرزاق','أرزاقُ الإنسان والحيوان','الأول'],['الغيث','قطراتُ ماء الغيث: المطر','الثاني'],
+  ['العافية','العافيةُ من الابتلاء والامتحان','الثالث'],['النصرة','النصرةُ على أهل العدوان','الرابع']];
+function prismFace(i,g,w,h){g.fillStyle='#F6EFE3';g.fillRect(0,0,w,h);
+  let s=777+i*31;const im=g.getImageData(0,0,w,h),d=im.data;for(let j=0;j<d.length;j+=4){s=(s*16807)%2147483647;const n=(s/2147483647-0.5)*10;d[j]+=n;d[j+1]+=n*0.9;d[j+2]+=n*0.75}g.putImageData(im,0,0);
+  g.strokeStyle=RQ.ink;g.lineWidth=5;g.strokeRect(22,22,w-44,h-44);g.strokeStyle=RQ.key;g.lineWidth=2;g.strokeRect(38,38,w-76,h-76);
+  g.fillStyle=RQ.key;for(const [x,y] of [[38,38],[w-38,38],[38,h-38],[w-38,h-38]]){g.beginPath();g.arc(x,y,7,0,7);g.fill()}
+  g.textAlign='center';g.textBaseline='middle';g.direction='rtl';
+  if(i===4){g.font=font(86,700,'Ruqaa');g.fillStyle=RQ.line;g.fillText('إطلاقات',w/2,h*0.30);g.font=font(190,700,'Ruqaa');g.fillStyle=RQ.key;g.fillText('الرحمة',w/2,h*0.52);
+    g.font=font(74,700,'Naskh');g.fillStyle=RQ.ink;g.fillText('في القرآن',w/2,h*0.74);return}
+  const [k,sub,ord]=PRISM_FACES[i];
+  g.font=font(40,700,'Naskh');g.fillStyle=RQ.line;g.fillText('الإطلاق '+ord,w/2,h*0.2);
+  g.font=font(150,700,'Ruqaa');g.fillStyle=RQ.key;g.fillText(k,w/2,h*0.5);
+  g.font=font(50,700,'Naskh');g.fillStyle=RQ.ink;g.fillText(sub,w/2,h*0.8)}
+CUES.itlaqat=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt;R3.hideAll();R3.prism('itl',5,prismFace,{w:2.6,h:1.3});
+  // مراحل: يظهر مستلقياً يُري وجهه العلوي، ثم ينقلب للأمام عند M0، ثم يدور إلى كل إطلاق عند M1..M3
+  const show=ease(clamp(t/0.8)),tip=settle(clamp((t-M[0])/1.1));
+  let ry=0;for(let i=1;i<=3;i++)ry-=settle(clamp((t-M[i])/1.2))*Math.PI/2;
+  const fl=Math.sin(t*1.1)*0.05,wob=Math.sin(t*0.7)*0.06;
+  R3.set('itl',{x:0,y:0.05+fl,z:0.78,rx:lerp(Math.PI/2-0.32,-0.1,tip),ry:ry+(wob-0.1)*tip,rz:0,s:lerp(0.74,0.9,show),al:a*show});
+  R3.cam({z:lerp(7.6,7.2,ease(clamp(t/D))),y:lerp(0.35,-0.25,tip),x:Math.sin(t*0.3)*0.2});R3.sun(-1.6,2.6,9);R3.shadow(0.2*a);draw3D(0);R3.sun()};
+
 window.init=async function(tl){TL=tl;
   for(const f of ['700 40px Ruqaa','400 40px Ruqaa','700 60px Amiri','400 60px AmiriQuran','700 60px Naskh','400 30px Naskh','700 60px Messiri'])await document.fonts.load(f);await document.fonts.ready;
   PAPER=paperTile();for(let i=0;i<100&&!window.R3;i++)await new Promise(r=>setTimeout(r,50));if(window.R3)await R3.ready;return true};
