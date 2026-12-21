@@ -200,25 +200,29 @@ function leafBase(seed,surah){const c=document.createElement('canvas');c.width=L
   g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.strokeStyle=RQ.line;g.lineWidth=2;g.strokeRect(232,110,560,110);g.strokeStyle=RQ.key;g.lineWidth=1;g.strokeRect(244,122,536,86);
   g.font=font(62,700,'Ruqaa');g.fillStyle=RQ.key;g.fillText('سورة '+surah,LW/2,166);
   return c}
-function leafDraw(name,base,gid,t,num,surah){const L=LEAF[name];const g=L.cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(base,0,0);
-  const words=grpWords(gid);const fs=108,F=font(fs,400,"AmiriQuran"),maxW=850,lh=fs*1.95;
+function leafDraw(name,gid,t,num,fs=108){const L=LEAF[name];const g=L.cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(L.base,0,0);
+  const words=grpWords(gid);const F=font(fs,400,'AmiriQuran'),maxW=850,lh=fs*1.95;
   g.font=F;let nl=1,cw=0;for(const wd of words){const ww=g.measureText(wd.w).width;if(cw&&cw+16+ww>maxW){nl++;cw=0}cw+=(cw?16:0)+ww}
   const keep=ctx;ctx=g;try{flowText(words,t,LW/2,LH/2+20-(nl-1)*lh/2,maxW,lh,F,RQ.ink,RQ.key,null,true);
     const last=words[words.length-1];const k=clamp((t-last.t1-0.1)/0.5);
-    if(k>0){g.globalAlpha=k;g.font=font(58,700,'Ruqaa');g.fillStyle=RQ.line;g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.fillText(`الآية ${AR(num)}`,LW/2,LH-150);
+    if(k>0&&num){g.globalAlpha=k;g.font=font(58,700,'Ruqaa');g.fillStyle=RQ.line;g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.fillText(`الآية ${AR(num)}`,LW/2,LH-150);
       g.strokeStyle=RQ.line;g.lineWidth=1.5;const Lk=120*eout(k);g.beginPath();g.moveTo(LW/2+110,LH-150);g.lineTo(LW/2+110+Lk,LH-150);g.moveTo(LW/2-110,LH-150);g.lineTo(LW/2-110-Lk,LH-150);g.stroke();g.globalAlpha=1}
   }finally{ctx=keep}}
+/* صفحات: c.pages=[{g,num,surah,fs}] ، وc.marks أوقات القلب (قلبة بعد كل صفحة إلا الأخيرة) */
 CUES.mushafLeaf=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt+c.t0;R3.hideAll();
-  for(const [n,seed] of [['A',91],['B',173]])if(!LEAF[n]){const cv=document.createElement('canvas');cv.width=LW;cv.height=LH;LEAF[n]={cv,base:leafBase(seed,c.surah)};R3.leaf('leaf'+n,cv,{w:2.5,h:2.5*LH/LW})}
-  leafDraw('A',LEAF.A.base,c.g1,t,c.n1);leafDraw('B',LEAF.B.base,c.g2,t,c.n2);
-  const up=settle(clamp((lt-0.1)/1.5)),th=Math.PI*ease(clamp((lt-M[0]-0.35)/1.5));
-  // قبل القلب: الورقة تنزاح يساراً حتى يصير كعبها في الوسط والكاميرا تبتعد (كتاب مفتوح)، وبعده ترجع الورقة الجديدة للوسط
-  const op=ease(clamp((lt-M[0]+0.45)/0.8)),back=ease(clamp((lt-M[0]-2.0)/0.9)),sh=op*(1-back);
+  const pages=c.pages||[{g:c.g1,num:c.n1,surah:c.surah},{g:c.g2,num:c.n2,surah:c.surah}],N=pages.length;
+  const nm=i=>'leaf'+c.t0.toFixed(2)+'_'+i;
+  pages.forEach((p,i)=>{const n=nm(i);if(!LEAF[n]){const cv=document.createElement('canvas');cv.width=LW;cv.height=LH;LEAF[n]={cv,base:leafBase(91+i*82,p.surah)};R3.leaf(n,cv,{w:2.5,h:2.5*LH/LW})}});
+  const up=settle(clamp((lt-0.1)/1.5));
+  // قبل كل قلبة: الكتاب ينزاح حتى يصير الكعب في الوسط والكاميرا تبتعد، وبعدها ترجع الصفحة الجديدة للوسط
+  let sh=0;for(let k=0;k<N-1&&k<M.length;k++){const op=ease(clamp((lt-M[k]+0.45)/0.8)),back=ease(clamp((lt-M[k]-2.0)/0.9));sh=Math.max(sh,op*(1-back))}
   const rx=lerp(-1.2,-0.2,up)-0.25*sh,fl=Math.sin(lt*0.8)*0.04,X=-1.25*sh*0.92,sc=lerp(0.86,1,up)*(1-0.2*sh);
-  R3.leafUpdate('leafA',th);R3.leafUpdate('leafB',0);
-  const aA=a*ease(clamp(lt/0.8))*(1-clamp((lt-M[0]-1.85)/0.35));
-  R3.set('leafA',{x:X,y:fl,z:0.02,rx,ry:0,rz:0,s:sc,al:aA});
-  R3.set('leafB',{x:X,y:fl,z:0,rx,ry:0,rz:0,s:sc,al:a*clamp((lt-M[0]+0.1)/0.3)});
+  pages.forEach((p,i)=>{const n=nm(i);const tin=i===0?ease(clamp(lt/0.8)):clamp((lt-M[i-1]+0.1)/0.3);
+    const tout=i<N-1&&i<M.length?1-clamp((lt-M[i]-1.85)/0.35):1;const al=a*tin*tout;
+    if(al<=0.005){R3.set(n,{al:0});return}
+    const th=i<N-1&&i<M.length?Math.PI*ease(clamp((lt-M[i]-0.35)/1.5)):0;
+    leafDraw(n,p.g,t,p.num,p.fs||108);R3.leafUpdate(n,th);
+    R3.set(n,{x:X,y:fl,z:0.02*(N-i),rx,ry:0,rz:0,s:sc,al})});
   R3.cam({z:lerp(6.7,6.3,ease(clamp(lt/D)))+2.6*sh,y:-0.3,x:Math.sin(lt*0.3)*0.15});R3.sun(-1.8,2.8,9);R3.shadow(0.2*a);draw3D(0);R3.sun()};
 
 window.init=async function(tl){TL=tl;
