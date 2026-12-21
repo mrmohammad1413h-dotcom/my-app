@@ -186,6 +186,41 @@ CUES.itlaqat=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt;R3.hide
   R3.set('itl',{x:0,y:0.05+fl,z:0.78,rx:lerp(Math.PI/2-0.32,-0.1,tip),ry:ry+(wob-0.1)*tip,rz:0,s:lerp(0.74,0.9,show),al:a*show});
   R3.cam({z:lerp(7.6,7.2,ease(clamp(t/D))),y:lerp(0.35,-0.25,tip),x:Math.sin(t*0.3)*0.2});R3.sun(-1.6,2.6,9);R3.shadow(0.2*a);draw3D(0);R3.sun()};
 
+/* ================= المقطع ٠٣: ورقة مصحف مجسّمة تنقلب =================
+   ورقة ورقية بإطار مزدوج، تُكتب عليها الآية كلمةً كلمة مع صوت الشيخ،
+   ثم تنقلب بانحناء حقيقي (الكعب يمين) فتظهر تحتها ورقة الآية الثانية */
+const LW=1024,LH=1418;const LEAF={};
+function leafBase(seed,surah){const c=document.createElement('canvas');c.width=LW;c.height=LH;const g=c.getContext('2d');
+  g.fillStyle='#F7F0E4';g.fillRect(0,0,LW,LH);let s=seed;const im=g.getImageData(0,0,LW,LH),d=im.data;
+  for(let j=0;j<d.length;j+=4){s=(s*16807)%2147483647;const n=(s/2147483647-0.5)*11;d[j]+=n;d[j+1]+=n*0.9;d[j+2]+=n*0.75}g.putImageData(im,0,0);
+  const v=g.createLinearGradient(LW,0,LW-120,0);v.addColorStop(0,'rgba(120,85,50,.22)');v.addColorStop(1,'rgba(120,85,50,0)');g.fillStyle=v;g.fillRect(LW-120,0,120,LH);
+  g.strokeStyle=RQ.ink;g.lineWidth=5;g.strokeRect(46,46,LW-92,LH-92);g.strokeStyle=RQ.key;g.lineWidth=2;g.strokeRect(64,64,LW-128,LH-128);
+  g.fillStyle=RQ.key;for(const [x,y] of [[64,64],[LW-64,64],[64,LH-64],[LW-64,LH-64]]){g.beginPath();g.arc(x,y,8,0,7);g.fill()}
+  // ترويسة السورة
+  g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.strokeStyle=RQ.line;g.lineWidth=2;g.strokeRect(232,110,560,110);g.strokeStyle=RQ.key;g.lineWidth=1;g.strokeRect(244,122,536,86);
+  g.font=font(62,700,'Ruqaa');g.fillStyle=RQ.key;g.fillText('سورة '+surah,LW/2,166);
+  return c}
+function leafDraw(name,base,gid,t,num,surah){const L=LEAF[name];const g=L.cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(base,0,0);
+  const words=grpWords(gid);const fs=108,F=font(fs,400,"AmiriQuran"),maxW=850,lh=fs*1.95;
+  g.font=F;let nl=1,cw=0;for(const wd of words){const ww=g.measureText(wd.w).width;if(cw&&cw+16+ww>maxW){nl++;cw=0}cw+=(cw?16:0)+ww}
+  const keep=ctx;ctx=g;try{flowText(words,t,LW/2,LH/2+20-(nl-1)*lh/2,maxW,lh,F,RQ.ink,RQ.key,null,true);
+    const last=words[words.length-1];const k=clamp((t-last.t1-0.1)/0.5);
+    if(k>0){g.globalAlpha=k;g.font=font(58,700,'Ruqaa');g.fillStyle=RQ.line;g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.fillText(`الآية ${AR(num)}`,LW/2,LH-150);
+      g.strokeStyle=RQ.line;g.lineWidth=1.5;const Lk=120*eout(k);g.beginPath();g.moveTo(LW/2+110,LH-150);g.lineTo(LW/2+110+Lk,LH-150);g.moveTo(LW/2-110,LH-150);g.lineTo(LW/2-110-Lk,LH-150);g.stroke();g.globalAlpha=1}
+  }finally{ctx=keep}}
+CUES.mushafLeaf=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt+c.t0;R3.hideAll();
+  for(const [n,seed] of [['A',91],['B',173]])if(!LEAF[n]){const cv=document.createElement('canvas');cv.width=LW;cv.height=LH;LEAF[n]={cv,base:leafBase(seed,c.surah)};R3.leaf('leaf'+n,cv,{w:2.5,h:2.5*LH/LW})}
+  leafDraw('A',LEAF.A.base,c.g1,t,c.n1);leafDraw('B',LEAF.B.base,c.g2,t,c.n2);
+  const up=settle(clamp((lt-0.1)/1.5)),th=Math.PI*ease(clamp((lt-M[0]-0.35)/1.5));
+  // قبل القلب: الورقة تنزاح يساراً حتى يصير كعبها في الوسط والكاميرا تبتعد (كتاب مفتوح)، وبعده ترجع الورقة الجديدة للوسط
+  const op=ease(clamp((lt-M[0]+0.45)/0.8)),back=ease(clamp((lt-M[0]-2.0)/0.9)),sh=op*(1-back);
+  const rx=lerp(-1.2,-0.2,up)-0.25*sh,fl=Math.sin(lt*0.8)*0.04,X=-1.25*sh*0.92,sc=lerp(0.86,1,up)*(1-0.2*sh);
+  R3.leafUpdate('leafA',th);R3.leafUpdate('leafB',0);
+  const aA=a*ease(clamp(lt/0.8))*(1-clamp((lt-M[0]-1.85)/0.35));
+  R3.set('leafA',{x:X,y:fl,z:0.02,rx,ry:0,rz:0,s:sc,al:aA});
+  R3.set('leafB',{x:X,y:fl,z:0,rx,ry:0,rz:0,s:sc,al:a*clamp((lt-M[0]+0.1)/0.3)});
+  R3.cam({z:lerp(6.7,6.3,ease(clamp(lt/D)))+2.6*sh,y:-0.3,x:Math.sin(lt*0.3)*0.15});R3.sun(-1.8,2.8,9);R3.shadow(0.2*a);draw3D(0);R3.sun()};
+
 window.init=async function(tl){TL=tl;
   for(const f of ['700 40px Ruqaa','400 40px Ruqaa','700 60px Amiri','400 60px AmiriQuran','700 60px Naskh','400 30px Naskh','700 60px Messiri'])await document.fonts.load(f);await document.fonts.ready;
   PAPER=paperTile();for(let i=0;i<100&&!window.R3;i++)await new Promise(r=>setTimeout(r,50));if(window.R3)await R3.ready;return true};

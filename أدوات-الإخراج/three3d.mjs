@@ -43,7 +43,26 @@ function buildPrism(faces, draw, o = {}) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, w, 1, 1, 1), M); m.castShadow = true;
   const g = new THREE.Group(); g.add(m); g.visible = false; g.userData = { mats: [...new Set(M)] }; S.add(g); return g;
 }
+// ورقة مصحف تنقلب بانحناء حقيقي: الكعب على الحافة اليمنى، وتُقلب من اليسار إلى اليمين
+function buildLeaf(canvas, o = {}) {
+  const w = o.w ?? 2.6, h = o.h ?? 3.6, N = 48;
+  const geo = new THREE.PlaneGeometry(w, h, N, 1);
+  const tex = new THREE.CanvasTexture(canvas); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const front = new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.22, roughness: 0.85, side: THREE.FrontSide, transparent: true });
+  const back = new THREE.MeshStandardMaterial({ color: 0xF1E7D6, emissive: 0xF1E7D6, emissiveIntensity: 0.25, roughness: 0.9, side: THREE.BackSide, transparent: true });
+  const g = new THREE.Group(); for (const m of [front, back]) { const me = new THREE.Mesh(geo, m); me.castShadow = true; g.add(me) }
+  g.visible = false; g.userData = { mats: [front, back], tex, geo, w, N, x0: Float32Array.from(geo.attributes.position.array) }; S.add(g); return g;
+}
+function curl(g, th) {
+  const { geo, w, N, x0 } = g.userData, pos = geo.attributes.position, ds = w / N;
+  const c = 2.2 * Math.sin(Math.min(th, Math.PI)) / w; const P = []; let x = w / 2, z = 0;
+  for (let j = 0; j <= N; j++) { P.push([x, z]); const ph = Math.min(Math.PI, th + c * (j + 0.5) * ds); x -= Math.cos(ph) * ds; z += Math.sin(ph) * ds }
+  for (let i = 0; i < pos.count; i++) { const j = Math.round((w / 2 - x0[i * 3]) / ds); pos.setX(i, P[j][0]); pos.setZ(i, P[j][1]) }
+  pos.needsUpdate = true; geo.computeVertexNormals();
+}
 window.R3 = {
+  leaf(name, canvas, o) { return OBJ[name] || (OBJ[name] = buildLeaf(canvas, o)) },
+  leafUpdate(name, th = 0) { const g = OBJ[name]; g.userData.tex.needsUpdate = true; curl(g, th) },
   prism(name, faces, draw, o) { return OBJ[name] || (OBJ[name] = buildPrism(faces, draw, o)) },
   ready: (async () => { WORDS = await (await fetch(window.WORDS3D || 'words3d.json')).json(); return true })(),
   obj(name, text, o) { return OBJ[name] || (OBJ[name] = build(text, o)) },
