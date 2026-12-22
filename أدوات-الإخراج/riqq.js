@@ -75,7 +75,9 @@ CUES.scholarCards=(lt,D,c,a)=>{const names=c.names,F=c.marks.map(m=>m-c.t0),Z=64
 
 /* ================= المجسّمات (three.js) ================= */
 const R3S=1080/1080; // كانفس المجسّم مربّع 1080، يُلصق في وسط المشهد
-function draw3D(y){if(!window.R3)return;const cv=R3.render();ctx.drawImage(cv,-540,y-540,1080,1080)}
+function draw3D(y){if(!window.R3)return;R3.frame(1080,1080);const cv=R3.render();ctx.drawImage(cv,-540,y-540,1080,1080)}
+/* ملء الشاشة العمودية (للكاميرا المتحركة): c مركز المشهد */
+function draw3DFull(c){R3.frame(1080,1920);const cv=R3.render();ctx.drawImage(cv,-(c.x??540),-(c.y??720),1080,1920)}
 
 /* المقطع ٠١ — أ: «صفة الرحمة»: الكلمة مستلقية على الورق، ثم تقوم مجسّمة حمراء وتلتفت للناظر، وظلها على الورق */
 CUES.rahma3D=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt;R3.hideAll();R3.obj('rahma','الرحمة',{height:1.25,depth:0.3,bevel:0.035});
@@ -242,20 +244,37 @@ function stampDraw(g,x,y,k,txt){if(k<=0)return;const e=Math.min(1,k*1.25),sc=ler
   // تآكل الحبر
   g.globalCompositeOperation='destination-out';let s=4242;for(let i=0;i<260;i++){s=(s*16807)%2147483647;const r=(s%1500)/10-150;s=(s*16807)%2147483647;const q=(s%1500)/10-150;s=(s*16807)%2147483647;g.globalAlpha=0.5;g.beginPath();g.arc(r,q,1+(s%4),0,7);g.fill()}
   g.restore()}
-CUES.hadithLeaf=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt+c.t0;R3.hideAll();const n='had'+c.t0.toFixed(2);
-  if(!LEAF[n]){const cv=document.createElement('canvas');cv.width=LW;cv.height=LH;LEAF[n]={cv,base:hadithBase(311)};R3.leaf(n,cv,{w:2.5,h:2.5*LH/LW})}
+CUES.hadithLeaf=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt+c.t0;R3.hideAll();const n='had'+c.t0.toFixed(2);const LHw=2.5*LH/LW;
+  if(!LEAF[n]){const cv=document.createElement('canvas');cv.width=LW;cv.height=LH;LEAF[n]={cv,base:hadithBase(311)};R3.leaf(n,cv,{w:2.5,h:LHw,receive:true})}
   const L=LEAF[n],g=L.cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(L.base,0,0);
+  const fs=c.fs||66,F=font(fs,700,'Naskh'),maxW=LW-228,BW=grpWords(c.g);
   const keep=ctx;ctx=g;try{
-    // الراوي في الرأس
-    const hw=grpWords(c.head);flowText(hw,t,LW/2,170,820,100,font(66,700,'Ruqaa'),RQ.key,RQ.key,null,true);
-    const fs=c.fs||66,F=font(fs,700,'Naskh');flowText(grpWords(c.g),t,(70+LW-158)/2,300,LW-228,118,F,RQ.ink,RQ.key,null,false);
-    stampDraw(g,250,LH-260,clamp((lt-M[0])/0.45),c.src);
+    flowText(grpWords(c.head),t,LW/2,170,820,100,font(66,700,'Ruqaa'),RQ.key,RQ.key,null,true);
+    flowText(BW,t,(70+LW-158)/2,300,maxW,118,F,RQ.ink,RQ.key,null,false);
+    stampDraw(g,300,LH-190,clamp((lt-M[0])/0.45),c.src);
   }finally{ctx=keep}
-  // ضغطة الختم: الورقة تنخفض قليلاً وترتجّ
-  const hit=clamp((lt-M[0]-0.3)/0.5),bump=Math.sin(hit*Math.PI)*(1-hit);
-  const up=settle(clamp((lt-0.1)/1.5)),rx=lerp(-1.2,-0.2,up)+0.05*bump,fl=Math.sin(lt*0.8)*0.035-0.05*bump;
-  R3.leafUpdate(n,0);R3.set(n,{x:0,y:fl,z:0,rx,ry:0,rz:0.012*Math.sin(lt*0.5),s:lerp(0.86,1,up)*(1-0.015*bump),al:a*ease(clamp(lt/0.8))});
-  R3.cam({z:lerp(6.0,5.6,ease(clamp(lt/D))),y:-0.3,x:Math.sin(lt*0.3)*0.15});R3.sun(-1.8,2.8,9);R3.shadow(0.2*a);draw3D(0);R3.sun()};
+  // تتبّع السطر الذي يُكتب: نفس التقسيم الذي يستعمله flowText
+  g.font=F;const starts=[];let cw=0;for(const w of BW){if(w.br)continue;const ww=g.measureText(w.w).width;if(!starts.length||cw+16+ww>maxW){starts.push(w.t0);cw=ww}else cw+=16+ww}
+  const ty=yy=>(0.5-yy/LH)*LHw;let texY=170;texY+=(300-170)*ease(clamp((t-starts[0]+0.3)/0.8));for(let k=1;k<starts.length;k++)texY+=118*ease(clamp((t-starts[k]+0.25)/0.7));
+  // المراحل: عام ← قريب يتبع الكتابة ← يبتعد للدعاء والختم
+  const M1=mk(c,1),close=ease(clamp((lt-0.6)/1.4))*(1-ease(clamp((lt-M1+0.5)/1.1)));
+  const up=settle(clamp((lt-0.1)/1.5)),hit=clamp((lt-M[0]-0.3)/0.5),bump=Math.sin(hit*Math.PI)*(1-hit);
+  const rx=lerp(-1.2,-0.2,up)+0.12*close+0.05*bump,fl=Math.sin(lt*0.8)*0.035-0.05*bump,sc=lerp(0.86,1,up)*(1-0.015*bump);
+  R3.leafUpdate(n,0);R3.set(n,{x:0,y:fl,z:0,rx,ry:0,rz:0.012*Math.sin(lt*0.5),s:sc,al:a*ease(clamp(lt/0.8))});
+  const fy=ty(texY)*Math.cos(0.2)+fl;
+  // «اللهم ارحمهما فإني أرحمهما»: شريط ورقي ينهض من الورقة نحو الناظر، يُكتب عليه الدعاء بالرقعة، وظله على الورقة
+  const sn='hs'+c.t0.toFixed(2),SW=1024,SH=232;
+  if(!LEAF[sn]){const cv=document.createElement('canvas');cv.width=SW;cv.height=SH;const b=document.createElement('canvas');b.width=SW;b.height=SH;const q=b.getContext('2d');
+    q.fillStyle='#FBF6EC';q.fillRect(0,0,SW,SH);q.strokeStyle=RQ.key;q.lineWidth=3;q.strokeRect(14,14,SW-28,SH-28);q.lineWidth=1.2;q.strokeRect(26,26,SW-52,SH-52);
+    LEAF[sn]={cv,base:b};R3.leaf(sn,cv,{w:2.4,h:2.4*SH/SW})}
+  const lw=grp(c.g).slice(-1)[0].words,s0=lw[0].t0-c.t0;
+  {const S_=LEAF[sn],q=S_.cv.getContext('2d');q.setTransform(1,0,0,1,0,0);q.drawImage(S_.base,0,0);const kp=ctx;ctx=q;try{flowText(lw,t,SW/2,SH/2+6,960,100,font(84,700,'Ruqaa'),RQ.ink,RQ.key,null,true)}finally{ctx=kp}}
+  const r=settle(clamp((lt-s0+0.35)/1.1));
+  const lineY=ty(300+118*(starts.length-1))*Math.cos(0.2);
+  R3.leafUpdate(sn,0);R3.set(sn,{x:0.05*(1-r),y:lerp(lineY,-0.5,r)+fl,z:lerp(0.03,1.05,r),rx:lerp(-0.2,-0.04,r),ry:0,rz:lerp(0,-0.035,r),s:lerp(0.9,1.06,r),al:a*clamp(r*4)});
+  const zc=lerp(lerp(6.8,6.3,ease(clamp(lt/D))),5.0,close),camY=lerp(-0.35,fy-0.15,close);
+  R3.cam({z:zc,y:camY,ly:lerp(-0.25,fy,close),x:Math.sin(lt*0.3)*0.12});
+  R3.sun(-1.8,2.8,9);R3.shadow(0.2*a);draw3DFull(c);R3.sun()};
 
 window.init=async function(tl){TL=tl;
   for(const f of ['700 40px Ruqaa','400 40px Ruqaa','700 60px Amiri','400 60px AmiriQuran','700 60px Naskh','400 30px Naskh','700 60px Messiri'])await document.fonts.load(f);await document.fonts.ready;

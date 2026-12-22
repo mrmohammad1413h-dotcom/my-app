@@ -50,7 +50,7 @@ function buildLeaf(canvas, o = {}) {
   const tex = new THREE.CanvasTexture(canvas); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const front = new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.22, roughness: 0.85, side: THREE.FrontSide, transparent: true });
   const back = new THREE.MeshStandardMaterial({ color: 0xF1E7D6, emissive: 0xF1E7D6, emissiveIntensity: 0.25, roughness: 0.9, side: THREE.BackSide, transparent: true });
-  const g = new THREE.Group(); for (const m of [front, back]) { const me = new THREE.Mesh(geo, m); me.castShadow = true; g.add(me) }
+  const g = new THREE.Group(); for (const m of [front, back]) { const me = new THREE.Mesh(geo, m); me.castShadow = true; me.receiveShadow = !!o.receive; g.add(me) }
   g.visible = false; g.userData = { mats: [front, back], tex, geo, w, N, x0: Float32Array.from(geo.attributes.position.array) }; S.add(g); return g;
 }
 function curl(g, th) {
@@ -70,9 +70,11 @@ window.R3 = {
   // st: {x,y,z,rx,ry,rz,s,al}
   set(name, st) { const g = OBJ[name]; g.visible = (st.al ?? 1) > 0.005; g.position.set(st.x || 0, st.y || 0, st.z || 0); g.rotation.set(st.rx || 0, st.ry || 0, st.rz || 0);
     g.scale.setScalar(st.s ?? 1); for (const m of g.userData.mats) { m.opacity = st.al ?? 1 } },
-  cam(st = {}) { cam.position.set(st.x || 0, st.y || 0, st.z ?? 7); cam.lookAt(st.lx || 0, st.ly || 0, 0); },
+  cam(st = {}) { cam.position.set(st.x || 0, st.y || 0, st.z ?? 7); cam.lookAt(st.lx ?? 0, st.ly ?? 0, 0); },
   shadow(op) { floor.material.opacity = op },
   sun(x = -3, y = 5, z = 6) { sun.position.set(x, y, z) },
+  // مقاس الكانفس: مربّع (الافتراضي) أو عمودي بملء الشاشة، مع حفظ حجم الأجسام بالبكسل
+  frame(w = SZ, h = SZ) { if (R.domElement.width !== w || R.domElement.height !== h) { R.setSize(w, h, false); cam.aspect = w / h; cam.fov = 2 * Math.atan(Math.tan(16 * Math.PI / 180) * h / SZ) * 180 / Math.PI; cam.updateProjectionMatrix() } },
   render() { R.render(S, cam); return R.domElement },
   SZ, THREE
 };

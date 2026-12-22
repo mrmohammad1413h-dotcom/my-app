@@ -125,7 +125,7 @@ C[4] = dict(range=[299.0,320.9], phrases=[
   P(316.22,318.9,"«اللهم *ارحمهما فإني *أرحمهما»",g='h'),
   P(319.34,320.6,"الحديث رواه البخاري",hide=True)],
  scenes=[CL(299.0)],
- cues=[Q('hadithLeaf',299.0,320.9,x=540,y=860,g='h',head='hd',src='البخاري',marks=[319.62])])
+ cues=[Q('hadithLeaf',299.0,320.9,x=540,y=860,g='h',head='hd',src='البخاري',marks=[319.62,316.22])])
 
 for n,c in C.items():
     c['n']=n; c['total']=TOTAL; c['episode']=EPISODE
