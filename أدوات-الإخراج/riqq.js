@@ -225,6 +225,38 @@ CUES.mushafLeaf=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt+c.t0
     R3.set(n,{x:X,y:fl,z:0.02*(N-i),rx,ry:0,rz:0,s:sc,al})});
   R3.cam({z:lerp(6.7,6.3,ease(clamp(lt/D)))+2.6*sh,y:-0.3,x:Math.sin(lt*0.3)*0.15});R3.sun(-1.8,2.8,9);R3.shadow(0.2*a);draw3D(0);R3.sun()};
 
+/* ================= ورقة الحديث المجسّمة =================
+   ورقة مسطّرة بهامش أحمر، اسم الراوي في رأسها بالرقعة، ويُكتب الحديث بالنسخ على السطور مع صوت الشيخ،
+   وعند «رواه …» يُختم عليها ختم أحمر مائل ينضغط على الورقة */
+function hadithBase(seed){const c=document.createElement('canvas');c.width=LW;c.height=LH;const g=c.getContext('2d');
+  g.fillStyle='#F8F2E6';g.fillRect(0,0,LW,LH);let s=seed;const im=g.getImageData(0,0,LW,LH),d=im.data;
+  for(let j=0;j<d.length;j+=4){s=(s*16807)%2147483647;const n=(s/2147483647-0.5)*11;d[j]+=n;d[j+1]+=n*0.9;d[j+2]+=n*0.75}g.putImageData(im,0,0);
+  g.strokeStyle='rgba(107,74,50,.28)';g.lineWidth=2;for(let y=330;y<LH-110;y+=118){g.beginPath();g.moveTo(70,y);g.lineTo(LW-70,y);g.stroke()}
+  g.strokeStyle='rgba(156,61,46,.65)';g.lineWidth=3;g.beginPath();g.moveTo(LW-120,40);g.lineTo(LW-120,LH-40);g.moveTo(LW-132,40);g.lineTo(LW-132,LH-40);g.stroke();
+  g.strokeStyle=RQ.ink;g.lineWidth=4;g.strokeRect(30,30,LW-60,LH-60);return c}
+function stampDraw(g,x,y,k,txt){if(k<=0)return;const e=Math.min(1,k*1.25),sc=lerp(1.9,1,eout(e)),al=clamp(k*3)*0.88;
+  g.save();g.translate(x,y);g.rotate(-0.21);g.scale(sc,sc);g.globalAlpha=al;g.strokeStyle=RQ.key;g.fillStyle=RQ.key;
+  g.lineWidth=7;g.beginPath();g.arc(0,0,150,0,7);g.stroke();g.lineWidth=3;g.beginPath();g.arc(0,0,128,0,7);g.stroke();
+  for(let i=0;i<24;i++){const a=i*Math.PI/12;g.beginPath();g.arc(Math.cos(a)*139,Math.sin(a)*139,3,0,7);g.fill()}
+  g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.font=font(54,700,'Ruqaa');g.fillText('رواه',0,-34);g.font=font(64,700,'Ruqaa');g.fillText(txt,0,34);
+  // تآكل الحبر
+  g.globalCompositeOperation='destination-out';let s=4242;for(let i=0;i<260;i++){s=(s*16807)%2147483647;const r=(s%1500)/10-150;s=(s*16807)%2147483647;const q=(s%1500)/10-150;s=(s*16807)%2147483647;g.globalAlpha=0.5;g.beginPath();g.arc(r,q,1+(s%4),0,7);g.fill()}
+  g.restore()}
+CUES.hadithLeaf=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt+c.t0;R3.hideAll();const n='had'+c.t0.toFixed(2);
+  if(!LEAF[n]){const cv=document.createElement('canvas');cv.width=LW;cv.height=LH;LEAF[n]={cv,base:hadithBase(311)};R3.leaf(n,cv,{w:2.5,h:2.5*LH/LW})}
+  const L=LEAF[n],g=L.cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(L.base,0,0);
+  const keep=ctx;ctx=g;try{
+    // الراوي في الرأس
+    const hw=grpWords(c.head);flowText(hw,t,LW/2,170,820,100,font(66,700,'Ruqaa'),RQ.key,RQ.key,null,true);
+    const fs=c.fs||66,F=font(fs,700,'Naskh');flowText(grpWords(c.g),t,(70+LW-158)/2,300,LW-228,118,F,RQ.ink,RQ.key,null,false);
+    stampDraw(g,250,LH-260,clamp((lt-M[0])/0.45),c.src);
+  }finally{ctx=keep}
+  // ضغطة الختم: الورقة تنخفض قليلاً وترتجّ
+  const hit=clamp((lt-M[0]-0.3)/0.5),bump=Math.sin(hit*Math.PI)*(1-hit);
+  const up=settle(clamp((lt-0.1)/1.5)),rx=lerp(-1.2,-0.2,up)+0.05*bump,fl=Math.sin(lt*0.8)*0.035-0.05*bump;
+  R3.leafUpdate(n,0);R3.set(n,{x:0,y:fl,z:0,rx,ry:0,rz:0.012*Math.sin(lt*0.5),s:lerp(0.86,1,up)*(1-0.015*bump),al:a*ease(clamp(lt/0.8))});
+  R3.cam({z:lerp(6.0,5.6,ease(clamp(lt/D))),y:-0.3,x:Math.sin(lt*0.3)*0.15});R3.sun(-1.8,2.8,9);R3.shadow(0.2*a);draw3D(0);R3.sun()};
+
 window.init=async function(tl){TL=tl;
   for(const f of ['700 40px Ruqaa','400 40px Ruqaa','700 60px Amiri','400 60px AmiriQuran','700 60px Naskh','400 30px Naskh','700 60px Messiri'])await document.fonts.load(f);await document.fonts.ready;
   PAPER=paperTile();for(let i=0;i<100&&!window.R3;i++)await new Promise(r=>setTimeout(r,50));if(window.R3)await R3.ready;return true};
