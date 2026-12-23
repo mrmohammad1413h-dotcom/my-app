@@ -236,14 +236,14 @@ function hadithBase(seed){const c=document.createElement('canvas');c.width=LW;c.
   g.strokeStyle='rgba(107,74,50,.28)';g.lineWidth=2;for(let y=330;y<LH-110;y+=118){g.beginPath();g.moveTo(70,y);g.lineTo(LW-70,y);g.stroke()}
   g.strokeStyle='rgba(156,61,46,.65)';g.lineWidth=3;g.beginPath();g.moveTo(LW-120,40);g.lineTo(LW-120,LH-40);g.moveTo(LW-132,40);g.lineTo(LW-132,LH-40);g.stroke();
   g.strokeStyle=RQ.ink;g.lineWidth=4;g.strokeRect(30,30,LW-60,LH-60);return c}
-function stampDraw(g,x,y,k,txt){if(k<=0)return;const e=Math.min(1,k*1.25),sc=lerp(1.9,1,eout(e)),al=clamp(k*3)*0.88;
+function stampDraw(G,x,y,k,txt){if(k<=0)return;const SC=window._STD||(window._STD=document.createElement('canvas'));SC.width=SC.height=700;const g=SC.getContext('2d');const X0=x,Y0=y;x=350;y=350;const e=Math.min(1,k*1.25),sc=lerp(1.9,1,eout(e)),al=clamp(k*3)*0.88;
   g.save();g.translate(x,y);g.rotate(-0.21);g.scale(sc,sc);g.globalAlpha=al;g.strokeStyle=RQ.key;g.fillStyle=RQ.key;
   g.lineWidth=7;g.beginPath();g.arc(0,0,150,0,7);g.stroke();g.lineWidth=3;g.beginPath();g.arc(0,0,128,0,7);g.stroke();
   for(let i=0;i<24;i++){const a=i*Math.PI/12;g.beginPath();g.arc(Math.cos(a)*139,Math.sin(a)*139,3,0,7);g.fill()}
   g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.font=font(54,700,'Ruqaa');g.fillText('رواه',0,-34);g.font=font(64,700,'Ruqaa');g.fillText(txt,0,34);
   // تآكل الحبر
   g.globalCompositeOperation='destination-out';let s=4242;for(let i=0;i<260;i++){s=(s*16807)%2147483647;const r=(s%1500)/10-150;s=(s*16807)%2147483647;const q=(s%1500)/10-150;s=(s*16807)%2147483647;g.globalAlpha=0.5;g.beginPath();g.arc(r,q,1+(s%4),0,7);g.fill()}
-  g.restore()}
+  g.restore();G.drawImage(SC,X0-350,Y0-350)}
 CUES.hadithLeaf=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt+c.t0;R3.hideAll();const n='had'+c.t0.toFixed(2);const LHw=2.5*LH/LW;
   if(!LEAF[n]){const cv=document.createElement('canvas');cv.width=LW;cv.height=LH;LEAF[n]={cv,base:hadithBase(311)};R3.leaf(n,cv,{w:2.5,h:LHw,receive:true})}
   const L=LEAF[n],g=L.cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(L.base,0,0);
@@ -275,6 +275,37 @@ CUES.hadithLeaf=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt+c.t0
   const zc=lerp(lerp(6.8,6.3,ease(clamp(lt/D))),5.0,close),camY=lerp(-0.35,fy-0.15,close);
   R3.cam({z:zc,y:camY,ly:lerp(-0.25,fy,close),x:Math.sin(lt*0.3)*0.12});
   R3.sun(-1.8,2.8,9);R3.shadow(0.2*a);draw3DFull(c);R3.sun()};
+
+/* ================= ورقة مطويّة تنفرد لوحاً لوحاً =================
+   كل لوح دعاء: يظهر من خلف اللوح الذي فوقه وينفرد للأسفل على مفصله عند ذكره (أكورديون ورقي مجسّم)،
+   واسم الراوي في الأعلى، والختم في الأسفل */
+const FW=1024;
+function foldTex(txt,keys,i){const PH=Math.round(FW*0.5/2.6),c=document.createElement('canvas');c.width=FW;c.height=PH;const g=c.getContext('2d');
+  g.fillStyle=i%2?'#F6EEDF':'#FAF4E9';g.fillRect(0,0,FW,PH);let s=500+i*77;const im=g.getImageData(0,0,FW,PH),d=im.data;
+  for(let j=0;j<d.length;j+=4){s=(s*16807)%2147483647;const n=(s/2147483647-0.5)*10;d[j]+=n;d[j+1]+=n*0.9;d[j+2]+=n*0.75}g.putImageData(im,0,0);
+  g.strokeStyle='rgba(107,74,50,.35)';g.lineWidth=2;g.beginPath();g.moveTo(0,1);g.lineTo(FW,1);g.stroke();
+  g.strokeStyle=RQ.key;g.lineWidth=2;g.beginPath();g.moveTo(40,0);g.lineTo(40,PH);g.moveTo(FW-40,0);g.lineTo(FW-40,PH);g.stroke();
+  g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.font=font(112,700,'Ruqaa');
+  const parts=txt.split(' ');let tw=0;const ws=parts.map(p=>{const w=g.measureText(p).width;tw+=w;return w});tw+=26*(parts.length-1);let x=FW/2+tw/2;
+  parts.forEach((p,k)=>{g.fillStyle=keys.includes(p)?RQ.key:RQ.ink;g.fillText(p,x-ws[k]/2,PH/2+8);x-=ws[k]+26});
+  g.font=font(40,700,'Naskh');g.fillStyle=RQ.line;g.fillText(AR(i+1),FW-90,PH/2);return c}
+CUES.foldDua=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt;R3.hideAll();const N=c.panels.length,PW=2.6,PHh=0.5;
+  c.panels.forEach((txt,i)=>{const n='fd'+c.t0.toFixed(1)+i;if(!LEAF[n]){const cv=foldTex(txt,c.keys||[],i);LEAF[n]={cv};R3.leaf(n,cv,{w:PW,h:PHh,receive:true});R3.leafUpdate(n,0)}});
+  // الراوي في الأعلى
+  inkWord(c.head,0,-(c.y-330),62,RQ.key,a*ease(clamp(lt/0.6)),'Ruqaa');
+  const tilt=-0.12,sway=Math.sin(lt*0.6)*0.05;let hy=1.25,hz=0,A=tilt;
+  for(let i=0;i<N;i++){const n='fd'+c.t0.toFixed(1)+i;const st=M[i]-0.35;const u=settle(clamp((lt-st)/0.85));
+    if(lt<st){R3.set(n,{al:0});continue}
+    const rel=i===0?-(1-u)*1.4:-(1-u)*Math.PI*0.97;A+=rel;
+    const cy=hy-PHh/2*Math.cos(A),cz=hz-PHh/2*Math.sin(A);
+    R3.set(n,{x:0,y:cy,z:cz,rx:A,ry:sway,rz:0,s:1,al:a*clamp((lt-st)/0.25)});
+    hy-=PHh*Math.cos(A);hz-=PHh*Math.sin(A);
+    // التوهّج عند ذكر اللوح: يرتفع قليلاً نحو الناظر (يُحسب في الشكل لاحقاً)
+  }
+  R3.cam({z:6.4,y:-0.2,ly:-0.05,x:Math.sin(lt*0.3)*0.15});R3.sun(-1.8,2.8,9);R3.shadow(0.2*a);draw3DFull(c);R3.sun();
+  // الختم
+  const sk=clamp((lt-M[N])/0.45);if(sk>0){const sc=window._STC||(window._STC=document.createElement('canvas'));sc.width=sc.height=640;const q=sc.getContext('2d');stampDraw(q,320,320,sk,c.src);
+    ctx.save();ctx.translate(0,c.stampY-c.y);ctx.scale(0.95,0.95);ctx.drawImage(sc,-320,-320);ctx.restore()}};
 
 window.init=async function(tl){TL=tl;
   for(const f of ['700 40px Ruqaa','400 40px Ruqaa','700 60px Amiri','400 60px AmiriQuran','700 60px Naskh','400 30px Naskh','700 60px Messiri'])await document.fonts.load(f);await document.fonts.ready;
