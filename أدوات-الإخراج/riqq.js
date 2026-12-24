@@ -240,7 +240,7 @@ function stampDraw(G,x,y,k,txt){if(k<=0)return;const SC=window._STD||(window._ST
   g.save();g.translate(x,y);g.rotate(-0.21);g.scale(sc,sc);g.globalAlpha=al;g.strokeStyle=RQ.key;g.fillStyle=RQ.key;
   g.lineWidth=7;g.beginPath();g.arc(0,0,150,0,7);g.stroke();g.lineWidth=3;g.beginPath();g.arc(0,0,128,0,7);g.stroke();
   for(let i=0;i<24;i++){const a=i*Math.PI/12;g.beginPath();g.arc(Math.cos(a)*139,Math.sin(a)*139,3,0,7);g.fill()}
-  g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.font=font(54,700,'Ruqaa');g.fillText('رواه',0,-34);g.font=font(64,700,'Ruqaa');g.fillText(txt,0,34);
+  g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.font=font(54,700,'Ruqaa');g.fillText('رواه',0,-34);{let fz=64;g.font=font(fz,700,'Ruqaa');while(g.measureText(txt).width>220&&fz>36){fz-=2;g.font=font(fz,700,'Ruqaa')}g.fillText(txt,0,34)}
   // تآكل الحبر
   g.globalCompositeOperation='destination-out';let s=4242;for(let i=0;i<260;i++){s=(s*16807)%2147483647;const r=(s%1500)/10-150;s=(s*16807)%2147483647;const q=(s%1500)/10-150;s=(s*16807)%2147483647;g.globalAlpha=0.5;g.beginPath();g.arc(r,q,1+(s%4),0,7);g.fill()}
   g.restore();G.drawImage(SC,X0-350,Y0-350)}
@@ -306,6 +306,42 @@ CUES.foldDua=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt;R3.hide
   // الختم
   const sk=clamp((lt-M[N])/0.45);if(sk>0){const sc=window._STC||(window._STC=document.createElement('canvas'));sc.width=sc.height=640;const q=sc.getContext('2d');stampDraw(q,320,320,sk,c.src);
     ctx.save();ctx.translate(0,c.stampY-c.y);ctx.scale(0.95,0.95);ctx.drawImage(sc,-320,-320);ctx.restore()}};
+
+/* ================= لفافة الحديث =================
+   لفافة ورقية بعمودين خشبيين: تنفتح للأسفل والحديث يُكتب عليها، والجزء الملفوف أسطوانة حقيقية تتدحرج،
+   والكاميرا تقترب من السطر الأخير (قول النبي ﷺ) ثم يُختم أسفلها */
+const SCW=1024,SCH=2048;
+function scrollBase(seed){const c=document.createElement('canvas');c.width=SCW;c.height=SCH;const g=c.getContext('2d');
+  g.fillStyle='#F7EFE1';g.fillRect(0,0,SCW,SCH);let s=seed;const im=g.getImageData(0,0,SCW,SCH),d=im.data;
+  for(let j=0;j<d.length;j+=4){s=(s*16807)%2147483647;const n=(s/2147483647-0.5)*12;d[j]+=n;d[j+1]+=n*0.9;d[j+2]+=n*0.75}g.putImageData(im,0,0);
+  const v=g.createLinearGradient(0,0,SCW,0);v.addColorStop(0,'rgba(120,85,50,.16)');v.addColorStop(0.08,'rgba(120,85,50,0)');v.addColorStop(0.92,'rgba(120,85,50,0)');v.addColorStop(1,'rgba(120,85,50,.16)');g.fillStyle=v;g.fillRect(0,0,SCW,SCH);
+  g.strokeStyle=RQ.key;g.lineWidth=3;g.strokeRect(46,40,SCW-92,SCH-80);g.lineWidth=1.2;g.strokeRect(58,52,SCW-116,SCH-104);
+  return c}
+CUES.scrollHadith=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt+c.t0;R3.hideAll();const n='sc'+c.t0.toFixed(2),SH_=2.4*SCH/SCW;
+  if(!LEAF[n]){const cv=document.createElement('canvas');cv.width=SCW;cv.height=SCH;LEAF[n]={cv,base:scrollBase(733)};R3.scroll(n,cv,{w:2.4,h:SH_})}
+  const L_=LEAF[n],g=L_.cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(L_.base,0,0);
+  const fs=68,F=font(fs,700,'Naskh'),maxW=SCW-190,LHt=122,Y0=330,BW=grpWords(c.g);
+  const keep=ctx;ctx=g;try{
+    flowText(grpWords(c.head),t,SCW/2,170,860,100,font(70,700,'Ruqaa'),RQ.key,RQ.key,null,true);
+    g.strokeStyle=RQ.line;g.globalAlpha=ease(clamp(lt/1.5));g.lineWidth=1.5;g.beginPath();g.moveTo(SCW/2-200,240);g.lineTo(SCW/2+200,240);g.stroke();g.globalAlpha=1;
+    flowText(BW,t,SCW/2,Y0,maxW,LHt,F,RQ.ink,RQ.key,null,false);
+  }finally{ctx=keep}
+  const SK=clamp((lt-M[0])/0.45);
+  // أسطر النص وأوقات بدايتها
+  g.font=F;const starts=[];let cw=0;for(const w of BW){if(w.br)continue;const ww=g.measureText(w.w).width;if(!starts.length||cw+16+ww>maxW){starts.push(w.t0-c.t0);cw=ww}else cw+=16+ww}
+  const endY=Y0+LHt*(starts.length-1)+LHt*0.9;
+  // مقدار الانفتاح: يسبق الكتابة بسطر
+  let need=300;need+=(Y0+60-300)*ease(clamp((lt-0.2)/1.2));for(let k=1;k<starts.length;k++)need+=LHt*ease(clamp((lt-starts[k]+0.9)/0.8));
+  const fin=ease(clamp((lt-M[0]+1.2)/1.0));need=lerp(need,Math.min(SCH-60,endY+380),fin);
+  if(SK>0)stampDraw(g,250,endY+190,SK,c.src);
+  const Lw=need/SCH*SH_;R3.scrollUpdate(n,Lw);
+  const yTop=SH_/2-0.25,sway=Math.sin(lt*0.7)*0.03;
+  R3.set(n,{x:0,y:yTop,z:0,rx:-0.12,ry:sway,rz:0.01*Math.sin(lt*0.5),s:1,al:a*ease(clamp(lt/0.7))});
+  // الكاميرا: تتبع منتصف الجزء المفتوح، ثم تقترب من آخر سطر عند قوله «لله أرحم…»
+  const lastY=yTop-(Y0+LHt*(starts.length-1))/SCH*SH_;const push=ease(clamp((lt-starts[starts.length-1]+0.6)/1.2))*(1-ease(clamp((lt-M[0]+0.5)/1.0)));
+  const midY=yTop-Lw/2;
+  R3.cam({z:lerp(lerp(4.9,6.3,clamp(Lw/SH_)),5.0,push),y:lerp(midY-0.2,lastY-0.15,push),ly:lerp(midY,lastY,push),x:Math.sin(lt*0.3)*0.12});
+  R3.sun(-1.8,2.8,9);R3.shadow(0.2*a);draw3DFull(c);R3.sun();};
 
 window.init=async function(tl){TL=tl;
   for(const f of ['700 40px Ruqaa','400 40px Ruqaa','700 60px Amiri','400 60px AmiriQuran','700 60px Naskh','400 30px Naskh','700 60px Messiri'])await document.fonts.load(f);await document.fonts.ready;

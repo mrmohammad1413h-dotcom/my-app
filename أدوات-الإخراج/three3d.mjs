@@ -60,7 +60,32 @@ function curl(g, th) {
   for (let i = 0; i < pos.count; i++) { const j = Math.round((w / 2 - x0[i * 3]) / ds); pos.setX(i, P[j][0]); pos.setZ(i, P[j][1]) }
   pos.needsUpdate = true; geo.computeVertexNormals();
 }
+// لفافة ورق: الجزء المفتوح مستوٍ من الأعلى، والباقي ملفوف حول أسطوانة تنزل كلما انفتحت
+function buildScroll(canvas, o = {}) {
+  const w = o.w ?? 2.4, h = o.h ?? 4.8, N = 220;
+  const geo = new THREE.PlaneGeometry(w, h, 1, N); geo.translate(0, -h / 2, 0);
+  const tex = new THREE.CanvasTexture(canvas); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const front = new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.22, roughness: 0.85, side: THREE.FrontSide, transparent: true });
+  const back = new THREE.MeshStandardMaterial({ color: 0xE9DCC4, emissive: 0xE9DCC4, emissiveIntensity: 0.2, roughness: 0.9, side: THREE.BackSide, transparent: true });
+  const g = new THREE.Group(); for (const m of [front, back]) { const me = new THREE.Mesh(geo, m); me.castShadow = true; me.receiveShadow = true; g.add(me) }
+  const rodM = new THREE.MeshStandardMaterial({ color: 0x6B4A32, roughness: 0.55, transparent: true });
+  const capM = new THREE.MeshStandardMaterial({ color: 0x9C3D2E, roughness: 0.5, transparent: true });
+  const mkRod = r => { const rg = new THREE.Group(); const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, w + 0.22, 32), rodM); c.rotation.z = Math.PI / 2; c.castShadow = true; rg.add(c);
+    for (const sx of [-1, 1]) { const k = new THREE.Mesh(new THREE.SphereGeometry(r * 1.45, 20, 14), capM); k.position.x = sx * (w / 2 + 0.13); k.castShadow = true; rg.add(k) } g.add(rg); return rg };
+  const top = mkRod(0.055); top.position.set(0, 0.03, 0.02);
+  const bot = mkRod(0.05);
+  g.visible = false; g.userData = { mats: [front, back, rodM, capM], tex, geo, h, N, y0: Float32Array.from(geo.attributes.position.array), bot }; S.add(g); return g;
+}
+function unroll(g, L) {
+  const { geo, h, y0, bot } = g.userData, pos = geo.attributes.position; const r = 0.085;
+  for (let i = 0; i < pos.count; i++) { const d = -y0[i * 3 + 1]; let y, z;
+    if (d <= L) { y = -d; z = 0 } else { const rr = r + 0.006 * (d - L) / (2 * Math.PI * r); const an = (d - L) / rr; y = -L - rr * Math.sin(an); z = rr * (1 - Math.cos(an)) }
+    pos.setY(i, y); pos.setZ(i, z) }
+  pos.needsUpdate = true; geo.computeVertexNormals(); bot.position.set(0, -L, r);
+}
 window.R3 = {
+  scroll(name, canvas, o) { return OBJ[name] || (OBJ[name] = buildScroll(canvas, o)) },
+  scrollUpdate(name, L) { const g = OBJ[name]; g.userData.tex.needsUpdate = true; unroll(g, L) },
   leaf(name, canvas, o) { return OBJ[name] || (OBJ[name] = buildLeaf(canvas, o)) },
   leafUpdate(name, th = 0) { const g = OBJ[name]; g.userData.tex.needsUpdate = true; curl(g, th) },
   prism(name, faces, draw, o) { return OBJ[name] || (OBJ[name] = buildPrism(faces, draw, o)) },
