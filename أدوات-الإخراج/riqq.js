@@ -331,7 +331,8 @@ CUES.scrollHadith=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt+c.
   g.font=F;const starts=[];let cw=0;for(const w of BW){if(w.br)continue;const ww=g.measureText(w.w).width;if(!starts.length||cw+16+ww>maxW){starts.push(w.t0-c.t0);cw=ww}else cw+=16+ww}
   const endY=Y0+LHt*(starts.length-1)+LHt*0.9;
   // مقدار الانفتاح: يسبق الكتابة بسطر
-  let need=300;need+=(Y0+60-300)*ease(clamp((lt-0.2)/1.2));for(let k=1;k<starts.length;k++)need+=LHt*ease(clamp((lt-starts[k]+0.9)/0.8));
+  // تنفتح قبل السطر بمسافة تكفي حتى لا تغطي الأسطوانة شيئاً من الكلام الذي يُكتب
+  let need=300;need+=(Y0+190-300)*ease(clamp((lt-0.2)/1.2));for(let k=1;k<starts.length;k++)need+=LHt*ease(clamp((lt-starts[k]+1.3)/0.8));
   const fin=ease(clamp((lt-M[0]+1.2)/1.0));need=lerp(need,Math.min(SCH-60,endY+380),fin);
   if(SK>0)stampDraw(g,250,endY+190,SK,c.src);
   const Lw=need/SCH*SH_;R3.scrollUpdate(n,Lw);
