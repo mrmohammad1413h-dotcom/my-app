@@ -344,6 +344,36 @@ CUES.scrollHadith=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt+c.
   R3.cam({z:lerp(lerp(4.9,6.3,clamp(Lw/SH_)),5.0,push),y:lerp(midY-0.2,lastY-0.15,push),ly:lerp(midY,lastY,push),x:Math.sin(lt*0.3)*0.12});
   R3.sun(-1.8,2.8,9);R3.shadow(0.2*a);draw3DFull(c);R3.sun();};
 
+/* ================= بطاقات تنهض من الورق (كتاب مجسّم) =================
+   كل كلمة بطاقة ورقية مفصلها أسفلها: مستلقية ثم تقف عند نطقها، صفوفاً تحت اسم الراوي،
+   ثم تقف الجملة الأخيرة حروفاً مجسّمة كبيرة على ورق خالٍ، ثم الختم.
+   c.rows=[[مجموعة الكلمات، صفوف بعدد الكلمات]] ، c.big=[[كلمات الصف]...] بترتيب كلمات المجموعة c.bg */
+const PX3=0.0028;
+function popTex(txt,key){const m=document.createElement('canvas').getContext('2d');m.font=font(112,700,'Ruqaa');const w=Math.ceil(m.measureText(txt).width)+84,h=200;
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');g.fillStyle='#FAF4E9';g.fillRect(0,0,w,h);
+  g.strokeStyle=RQ.line;g.lineWidth=3;g.strokeRect(8,8,w-16,h-16);g.strokeStyle=RQ.key;g.lineWidth=1.4;g.strokeRect(16,16,w-32,h-32);
+  g.font=font(112,700,'Ruqaa');g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.fillStyle=key?RQ.key:RQ.ink;g.fillText(txt,w/2,h/2+8);return cv}
+CUES.popWords=(lt,D,c,a)=>{const M=c.marks.map((_,i)=>mk(c,i));const t=lt+c.t0;R3.hideAll();const id='pw'+c.t0.toFixed(1);
+  const oy=c.y;
+  // انزياح الورقة: عند الجملة الأخيرة تصعد البطاقات خارج الصورة وتأتي الجملة وحدها، فلا يغطي شيء شيئاً
+  const B=grpWords(c.bg).filter(w=>!w.br),TR=6.2,S=TR*ease(clamp((t-B[0].t0+0.35)/0.8)),fo=clamp(1-S/0.55);
+  ctx.save();ctx.translate(0,-S*269);ctx.globalAlpha=fo;flowText(grpWords(c.head),t,0,330-oy,900,90,font(66,700,'Ruqaa'),RQ.key,RQ.key,undefined,true);
+  if(c.sub)flowText(grpWords(c.sub),t,0,440-oy,900,90,font(54,700,'Naskh'),RQ.ink,RQ.key,undefined,true);ctx.restore();
+  // البطاقات
+  const W=grpWords(c.g).filter(w=>!w.br);let k=0;c.rows.forEach((cnt,ri)=>{const ws=W.slice(k,k+cnt);const items=ws.map((w,j)=>{const n=id+'_'+(k+j);if(!LEAF[n]){const cv=popTex(w.w,w.k);LEAF[n]={cv};R3.leaf(n,cv,{w:cv.width*PX3,h:cv.height*PX3,receive:true});R3.leafUpdate(n,0)}return {n,w,ww:LEAF[n].cv.width*PX3}});
+    const gap=0.09,tot=items.reduce((s,i)=>s+i.ww,0)+gap*(items.length-1),s=Math.min(1.3,3.5/tot),hh=200*PX3*s;let x=tot*s/2;const yb=c.rowY-ri*c.rowDY-hh/2+S;
+    for(const it of items){const u=settle(clamp((t-it.w.t0+0.3)/0.75)),al=clamp((t-it.w.t0+0.3)/0.2);const A=lerp(-1.45,-0.06,u);const cx=x-it.ww*s/2;x-=(it.ww+gap)*s;
+      R3.set(it.n,{x:cx,y:yb+hh/2*Math.cos(A),z:0.02+hh/2*Math.sin(A)*-0+hh/2*Math.abs(Math.sin(A))*0.2,rx:A,ry:0,rz:0,s,al:yb>4.4?0:a*al})}
+    k+=cnt});
+  // الجملة المجسّمة
+  k=0;c.big.forEach((row,ri)=>{const it=row.map(([txt,h,key],j)=>{const n=id+'b'+ri+j;const o=R3.obj(n,txt,key?{height:h,depth:0.26,bevel:0.03}:{height:h,depth:0.22,bevel:0.028,face:0x4A3324,side:0x241810});return {n,ww:o.userData.size.x,w:B[k+j]}});
+    const gap=0.3,tot=it.reduce((s,i)=>s+i.ww,0)+gap*(it.length-1),s=Math.min(1,3.3/tot);let x=tot*s/2;
+    for(const i of it){const u=settle(clamp((t-i.w.t0+0.2)/0.95));const cx=x-i.ww*s/2;x-=(i.ww+gap)*s;
+      R3.set(i.n,{x:cx,y:c.bigY-ri*c.bigDY-TR+S+lerp(-0.25,0,u),z:lerp(-0.4,0.25,u),rx:lerp(-1.35,-0.06,u),ry:Math.sin(lt*0.9+ri)*0.05,rz:0,s:s*lerp(0.85,1,u),al:a*clamp((t-i.w.t0+0.2)/0.2)})}
+    k+=row.length});
+  R3.cam({z:lerp(7.25,7.0,ease(clamp(lt/D))),y:0,x:Math.sin(lt*0.35)*0.2});R3.sun(-2,3,8);R3.shadow(0.22*a);draw3DFull(c);R3.sun();
+  const sk=clamp((lt-M[0])/0.45);if(sk>0)stampDraw(ctx,0,c.stampY-oy,sk,c.src)};
+
 window.init=async function(tl){TL=tl;
   for(const f of ['700 40px Ruqaa','400 40px Ruqaa','700 60px Amiri','400 60px AmiriQuran','700 60px Naskh','400 30px Naskh','700 60px Messiri'])await document.fonts.load(f);await document.fonts.ready;
   PAPER=paperTile();for(let i=0;i<100&&!window.R3;i++)await new Promise(r=>setTimeout(r,50));if(window.R3)await R3.ready;return true};
